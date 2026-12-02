@@ -161,8 +161,8 @@ public final class RobotDesign {
      */
     public static final double COLIBRI_REST_RADIANS = -Math.toRadians((1.0 - 0.49) * 300.0 / COLIBRI_RATIO);
 
-    /** Servo turns to one turn of the hood (the team's table: 5.0694444, 365:72). */
-    public static final double HOOD_RATIO = 365.0 / 72.0;
+    /** Servo turns to one turn of the hood (the CAD's 28:14 spur stage and 365:72 hood arc: 365:36 = 10.1389). */
+    public static final double HOOD_RATIO = 365.0 / 36.0;
 
     /** Servo turns to one turn of the stopper. */
     public static final double STOPPER_RATIO = 1.0;
@@ -170,15 +170,15 @@ public final class RobotDesign {
     /** The hood's angle above level with its servo's shaft at 0: the lower limit of its range in the CAD. */
     public static final double HOOD_REST_RADIANS = Math.toRadians(1.0);
 
-    /** How high a piece leaves with the servo's shaft at 0, the hood at its 1 degree: 45 degrees, and the hood's angle adds to it. Estimated. */
-    public static final double HOOD_BASE_ELEVATION_RADIANS = Math.toRadians(45.0);
+    /** How high a piece leaves with the servo's shaft at 0, the hood at its 1 degree: 51 degrees, and the hood's angle adds to it. */
+    public static final double HOOD_BASE_ELEVATION_RADIANS = Math.toRadians(51.0);
 
     /**
-     * How far the hood turns from its rest to its stop: 44 degrees, which sends a piece up at 45 to 89 degrees. The CAD allows only
-     * 1 to 25 degrees; the range is widened so that a CELL can be reached from near and from far, which a HIVE's open end needs
-     * steep lobs for (65 to 85 degrees from close to the HIVE, 55 degrees from far). The servo (a Super Speed, 300 degrees) reaches it at position 0.7435.
+     * How far the hood turns from its rest to its stop: 27 degrees, which sends a piece up at 51 to 78 degrees, fitted to the
+     * team's competition shot table ({@code LaunchConstants}, 24.3 to 64.1 in). The servo (a Super Speed, 300 degrees) reaches
+     * it at position 0.9125.
      */
-    public static final double HOOD_RANGE_RADIANS = Math.toRadians(44.0);
+    public static final double HOOD_RANGE_RADIANS = Math.toRadians(27.0);
 
     /** Estimated release point halfway between the calibrated stopper commands: 150 degrees shut, 300 open. */
     public static final double STOPPER_OPEN_RADIANS = Math.toRadians(225.0);
@@ -271,12 +271,13 @@ public final class RobotDesign {
         MecanumConfig generic = MecanumConfig.generic18Inch();
         boolean biobuzz = game == Game.BIOBUZZ;
         return new MecanumConfig(
-                mapping.massKg(), generic.lengthM(), generic.widthM(), generic.heightM(), generic.groundClearanceM(),
-                generic.comHeightM(), mapping.wheelDiameterMm() / 2000.0, generic.wheelbaseM(), generic.trackM(),
+                mapping.massKg(), biobuzz ? 0.409 : generic.lengthM(), generic.widthM(), generic.heightM(), generic.groundClearanceM(),
+                generic.comHeightM(), mapping.wheelDiameterMm() / 2000.0,
+                biobuzz ? 0.2424 : generic.wheelbaseM(), biobuzz ? 0.3544 : generic.trackM(),
                 MotorCatalog.motor(mapping.driveMotor(), mapping.driveRatio()), generic.wheelInertiaKgM2(),
-                biobuzz ? 0.0172 : 0.0034, generic.tireStiffnessNPerM(),
-                generic.tireDampingNsPerM(), generic.tractionFriction(), generic.slipStiffnessNsPerM(),
-                0.5, biobuzz ? 1.7 : 2.2, biobuzz ? 0.05 : 0.12, biobuzz ? 0.044 : 0.053);
+                biobuzz ? 0.0102 : 0.0034, generic.tireStiffnessNPerM(),
+                generic.tireDampingNsPerM(), biobuzz ? 1.30 : generic.tractionFriction(), generic.slipStiffnessNsPerM(),
+                0.5, biobuzz ? 1.65 : 2.2, biobuzz ? 0.075 : 0.12, biobuzz ? 0.046 : 0.053);
     }
 
     private static RobotSpec.Motor wheel(MotorMapping motor, int hub, int port) {
@@ -291,10 +292,11 @@ public final class RobotDesign {
         // BIOBUZZ's intake is a light roller on the compliant wheels of the CAD, which a braked motor stops in well under a tenth of a second.
         double ratio = motor.ratio();
         double intakeInertia = game == Game.BIOBUZZ ? 4.0e-5 : 2.0e-4;
+        double shooterFriction = game == Game.BIOBUZZ ? 5.54e-5 : 8.0e-5;
         double[] load = switch (motor.slot()) {
             case INTAKE -> new double[] {intakeInertia / (ratio * ratio), 0.05 * catalogue.stallTorqueNm() / catalogue.freeSpeedRadPerSec()};
             case CONVEYOR -> new double[] {1.0e-4 / (ratio * ratio), 0.05 * catalogue.stallTorqueNm() / catalogue.freeSpeedRadPerSec()};
-            case SHOOTER -> new double[] {2.5e-4, 8.0e-5};
+            case SHOOTER -> new double[] {2.5e-4, shooterFriction};
             default -> new double[] {1.0e-3, 5.0e-3};
         };
         return new RobotSpec.Motor(hub, port, model, null, new RobotSpec.Shaft(load[0], load[1]));
@@ -376,7 +378,7 @@ public final class RobotDesign {
         double length = new StorageSpec(STORAGE, capacity, path, List.of()).lengthMeters();
         List<StorageSpec.Drive> drives = new ArrayList<>();
         for (MotorMapping motor : intake) {
-            drives.add(new StorageSpec.Drive(motor.name(), 0.025 / motor.ratio(), sign(motor), 0.0, 0.20));
+            drives.add(new StorageSpec.Drive(motor.name(), 0.025 / motor.ratio(), sign(motor), 0.0, cad ? 0.24 : 0.20));
         }
         for (MotorMapping motor : conveyor) {
             drives.add(new StorageSpec.Drive(motor.name(), 0.02 / motor.ratio(), sign(motor), 0.15, length));
@@ -389,8 +391,11 @@ public final class RobotDesign {
                 ? new StorageSpec.Gate(BIOBUZZ_GATE_POINT, stopper.name(), STOPPER_OPEN_RADIANS) : null;
         storages.add(new StorageSpec(STORAGE, capacity, path, drives, turned, gate));
         if (!intake.isEmpty()) {
+            Volume zone = cad
+                    ? new Volume(new Vec3(0.25, 0.0, -0.12), new Vec3(0.06, 0.23, 0.07))
+                    : new Volume(new Vec3(0.30, 0.0, -0.12), new Vec3(0.06, 0.20, 0.07));
             captures.add(new CaptureSpec(
-                    INTAKE, STORAGE, new Volume(new Vec3(0.30, 0.0, -0.12), new Vec3(0.06, 0.20, 0.07)),
+                    INTAKE, STORAGE, zone,
                     intake.stream().map(motor -> turning(motor, 10.0)).toList(), game.minPieceM, game.maxPieceM));
         }
         if (!shooter.isEmpty()) {
@@ -406,7 +411,7 @@ public final class RobotDesign {
             LaunchSpec.Turret aim = turret == null || turret.shaft() == null ? null : turret.aim();
             Vec3 muzzle = cad ? BIOBUZZ_EXIT.at(BIOBUZZ_FIXED_ELEVATION_RADIANS, 1.0, 0.0) : null;
             launches.add(new LaunchSpec(
-                    LAUNCHER, STORAGE, feed, wheels, 0.49, new Vec3(0.5736, 0.0, 0.8192), 0.3, aim, tilt, muzzle));
+                    LAUNCHER, STORAGE, feed, wheels, cad ? 0.70 : 0.49, new Vec3(0.5736, 0.0, 0.8192), 0.3, aim, tilt, muzzle));
         }
     }
 }

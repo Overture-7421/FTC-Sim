@@ -94,4 +94,39 @@ class HookRewriterTest {
 
         assertSame(original, new HookRewriter().transform("dev/ftcsim/contracts/robot/RobotPhase", original));
     }
+
+    @Test
+    void synchronizedMethodsInJava5ClassesRewriteWithoutStackMapFrames() throws Exception {
+        org.objectweb.asm.ClassWriter cw = new org.objectweb.asm.ClassWriter(org.objectweb.asm.ClassWriter.COMPUTE_MAXS);
+        cw.visit(Opcodes.V1_5, Opcodes.ACC_PUBLIC, "legacy/Java5Sync", null, "java/lang/Object", null);
+        MethodVisitor init = cw.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "()V", null, null);
+        init.visitCode();
+        init.visitVarInsn(Opcodes.ALOAD, 0);
+        init.visitMethodInsn(Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+        init.visitInsn(Opcodes.RETURN);
+        init.visitMaxs(0, 0);
+        init.visitEnd();
+        MethodVisitor sync = cw.visitMethod(
+                Opcodes.ACC_PUBLIC | Opcodes.ACC_SYNCHRONIZED, "value", "()I", null, null);
+        sync.visitCode();
+        sync.visitIntInsn(Opcodes.BIPUSH, 42);
+        sync.visitInsn(Opcodes.IRETURN);
+        sync.visitMaxs(0, 0);
+        sync.visitEnd();
+        cw.visitEnd();
+
+        byte[] rewritten = new HookRewriter().transform("legacy/Java5Sync", cw.toByteArray());
+        List<String> refs = references(rewritten);
+        assertTrue(refs.contains("dev/ftcsim/contracts/hooks/Hooks.lockAcquired"), refs.toString());
+        assertTrue(refs.contains("dev/ftcsim/contracts/hooks/Hooks.lockReleased"), refs.toString());
+
+        ClassLoader loader = new ClassLoader(HookRewriterTest.class.getClassLoader()) {
+            Class<?> define() {
+                return defineClass("legacy.Java5Sync", rewritten, 0, rewritten.length);
+            }
+        };
+        Class<?> defined = loader.getClass().getDeclaredMethod("define").invoke(loader) instanceof Class<?> c ? c : null;
+        Object instance = defined.getDeclaredConstructor().newInstance();
+        org.junit.jupiter.api.Assertions.assertEquals(42, defined.getMethod("value").invoke(instance));
+    }
 }

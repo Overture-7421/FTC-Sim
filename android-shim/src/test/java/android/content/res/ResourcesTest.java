@@ -62,6 +62,13 @@ class ResourcesTest {
     }
 
     @Test
+    void anIdResourceFallsBackToTheGeneratedRClass() {
+        assertEquals(0x7f080042, resources.getIdentifier("entire_screen", "id", "android.content.res"));
+        assertEquals(0x7f080042, resources.getIdentifier("android.content.res:id/entire_screen", null, null));
+        assertEquals(0, resources.getIdentifier("no_such_id", "id", "android.content.res"));
+    }
+
+    @Test
     void xmlResourcesParseAsEmptyDocumentsAndFailLoudlyOnUnsupportedCalls() throws Exception {
         try (XmlResourceParser parser = resources.getXml(0x7f090001)) {
             assertEquals(org.xmlpull.v1.XmlPullParser.END_DOCUMENT, parser.getEventType());

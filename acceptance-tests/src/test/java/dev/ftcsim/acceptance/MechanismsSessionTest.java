@@ -316,12 +316,10 @@ class MechanismsSessionTest {
         assertEquals(0.0, closed[0], "the belt cannot push the piece out past a closed stopper");
         assertEquals(1.0, low[0], "and it leaves once the stopper is open");
         assertEquals(1.0, high[0]);
-        assertEquals(45.0, low[1], 3.0, "the hood at its lowest, 1 degree, sends it up at 45 degrees (a little less by the time it is looked at)");
-        // The hood's servo is a Super Speed of 300 degrees: position 0.25 is 75 degrees of servo, 14.8 degrees of hood over the 5.07 to 1 gears.
-        assertEquals(45.0 + 75.0 / RobotDesign.HOOD_RATIO, mid[1], 3.0, "position 0.25 raises the hood 14.8 degrees");
-        // A piece leaving at 89 degrees has hardly any sideways speed, so by the time it is looked at (up to 10 ms later) gravity has taken
-        // it a long way down in angle: it reads over 70, which the old 24 degree stop (69 at launch) cannot. RobotDesignTest has the exact 89.
-        assertTrue(high[1] > 70.0 && high[1] > mid[1] + 10.0, "the servo's travel is more than the hood's: its stop holds it, 44 degrees up: " + high[1]);
+        assertEquals(51.0, low[1], 3.0, "the hood at its lowest, 1 degree, sends it up at 51 degrees (a little less by the time it is looked at)");
+        // The hood's servo is a Super Speed of 300 degrees: position 0.25 is 75 degrees of servo, 7.4 degrees of hood over the 10.14 to 1 gears.
+        assertEquals(51.0 + 75.0 / RobotDesign.HOOD_RATIO, mid[1], 3.0, "position 0.25 raises the hood 7.4 degrees");
+        assertTrue(high[1] > 70.0 && high[1] > mid[1] + 10.0, "the servo's travel is more than the hood's: its stop holds it, 27 degrees up: " + high[1]);
     }
 
     @Test

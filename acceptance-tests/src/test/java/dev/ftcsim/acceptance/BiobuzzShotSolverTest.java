@@ -27,7 +27,7 @@ class BiobuzzShotSolverTest {
     /** Flies a ball from the opening at the speed the flywheels would give it, as a plain integration, and returns how near it passes the aim. */
     private static double missDistance(Pose pose, Solution solution) {
         double rimMetersPerSecond = solution.flywheelTicksPerSecond * 2.0 * Math.PI / 28.0 / (43.0 / 30.0) * 0.0381;
-        double speed = 0.49 * rimMetersPerSecond;
+        double speed = 0.70 * rimMetersPerSecond;
         double theta = Math.toRadians(solution.elevationDegrees);
         double heading = pose.heading() + Math.toRadians(solution.bearingDegrees);
         // Where the ball leaves, worked out here from the CAD's wheels and hood rather than taken from the solver.
@@ -71,8 +71,8 @@ class BiobuzzShotSolverTest {
         assertTrue(near.elevationDegrees > middle.elevationDegrees && middle.elevationDegrees > far.elevationDegrees,
                 near.elevationDegrees + " " + middle.elevationDegrees + " " + far.elevationDegrees);
         assertTrue(near.elevationDegrees > 70.0, "a lob that comes down into a CELL that is open at the end of its arm: " + near.elevationDegrees);
-        assertEquals(45.0 + near.hoodPosition * 300.0 / (365.0 / 72.0), near.elevationDegrees, 1e-9, "the hood servo's 300 degrees behind the 365:72 gears");
-        assertEquals(44.0 / (300.0 / (365.0 / 72.0)), BiobuzzShotSolver.HOOD_MAX_POSITION, 1e-12, "the hood's stop is position 0.7435 of the servo");
+        assertEquals(51.0 + near.hoodPosition * 300.0 / (365.0 / 36.0), near.elevationDegrees, 1e-9, "the hood servo's 300 degrees behind the 365:36 gears");
+        assertEquals(27.0 / (300.0 / (365.0 / 36.0)), BiobuzzShotSolver.HOOD_MAX_POSITION, 1e-12, "the hood's stop is position 0.9125 of the servo");
     }
 
     @Test
@@ -80,8 +80,8 @@ class BiobuzzShotSolverTest {
         assertEquals(Reason.WRONG_SIDE, red(-1.2, -0.8).reason, "the CELL that faces up opens to the audience side");
         assertEquals(Reason.WRONG_SIDE, red(0.0, -1.5).reason, "under the arm is not the side either");
         assertEquals(Reason.TOO_CLOSE, red(0.7, -1.0).reason, "no lob this steep gets in from so near");
-        assertEquals(Reason.OUT_OF_RANGE, red(3.8, -1.0).reason, "the flywheels are not fast enough from beyond the field");
-        for (double[] place : new double[][] {{-1.2, -0.8}, {0.7, -1.0}, {3.8, -1.0}}) {
+        assertEquals(Reason.OUT_OF_RANGE, red(7.5, -1.0).reason, "the flywheels are not fast enough from beyond the field");
+        for (double[] place : new double[][] {{-1.2, -0.8}, {0.7, -1.0}, {7.5, -1.0}}) {
             Solution solution = red(place[0], place[1]);
             assertFalse(solution.feasible);
             assertTrue(solution.describe().startsWith("no shot"), solution.describe());

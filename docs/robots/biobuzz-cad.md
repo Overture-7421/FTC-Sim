@@ -28,7 +28,7 @@ The simulator publishes the value of each joint as a body of the snapshot (`Robo
 |---|---|---|
 | Four wheels | the chassis's wheel angles | direct; positive rolls the robot forward |
 | Turret, with everything on it | the turret's yaw (servo or motor) | the turret turns about its axis, x 0.0894588 m (3.522 in) ahead of centre in the team's calibrated code (the CAD places it at x 0.089 m) |
-| Hood (carries the flywheel and feed rollers) | the hood servo | joint = 1 degree + servo angle / 5.0694 (365:72 gears, from the team's actuator table). The CAD allows 1 to 25 degrees, but the simulator's stop is widened to 45 degrees so that a HIVE's CELL can be reached from near and far (`HOOD_RANGE_RADIANS`): the servo is a Super Speed (300 degrees), 223 degrees of it (position 0.7435) take the hood to its stop and the stop holds it there for any position above. The drawn hood swings further than the CAD's |
+| Hood (carries the flywheel and feed rollers) | the hood servo | joint = 1 degree + servo angle / 10.1389 (28:14 spur gears and 365:72 hood arc), up to 27 degrees above rest (`HOOD_RANGE_RADIANS`, position 0.9125 of the 300-degree Super Speed servo) |
 | Flywheel and feed rollers | the first shooter motor | motor / 1.433 (43:30) |
 | Intake roller | the first intake motor | motor / 2.5 |
 | Indexer rollers and sprockets (one group per shaft) | the first conveyor motor | motor / 2.5 |
@@ -44,8 +44,8 @@ The signs of the rollers are the direction that moves pieces the way the robot t
 
 - **Odometry pods.** The forward-measuring pod's wheel rolls along the CAD's Y at x -0.0704, y 0.1997, so it sits 70.4 mm to the right of the centre of the wheels; the strafe pod's wheel rolls along X at x -0.1136, y -0.0204, 58.9 mm ahead of it. The Pinpoint takes `setOffsets(-2.772, 2.319, INCH)`, which the stub uses. The Pinpoint model is ideal and ignores offsets, so they only matter on the real robot.
 - **Turret axis.** (0, -0.0505) in the CAD, which is x 0.089 ahead of the wheels' centre.
-- **Gear ratios.** The 2.75:1 turret, the encoders' 5.5 and 44/7, and the ratios in the table above, all as the CAD and the team's table say.
-- **Hood limits.** 1 to 25 degrees, from the revolute mate; the simulator allows 1 to 45 degrees (see the table above), an estimate that is not the CAD's.
+- **Gear ratios.** The 2.75:1 turret, the encoders' 5.5 and 44/7, and the ratios in the table above (including the 28:14 spur stage ahead of the 365:72 hood arc), all from the CAD and the team's table.
+- **Hood limits.** 1 to 25 degrees in the revolute mate; the simulator stops the hood 27 degrees above rest (launch elevation 51 to 78 degrees), fitted to the competition `LaunchConstants` table.
 
 ## The path of the pieces
 
@@ -69,7 +69,7 @@ The **stopper** (`StorageSpec.Gate`, the stopper servo) holds the pieces at poin
 - **The colibri arms' travel and the stopper's open position.** The mates have no limits. The team's calibrated stopper is a Super Speed servo commanded 0.5 shut (150 degrees) and 1.0 open (300 degrees); the simulation releases balls at 225 degrees, halfway between them (an estimate: the code gives positions, not the gate's geometry). The colibri arms are drawn for the whole servo range.
 - **The pivot of the stopper.** Approximated by the switch's own centre.
 - **The magazine holds four POLLEN** (the robot's four preloads); queued behind the stopper they stand 0.0712 m apart along the path, the last one near the intake's mouth. The intake roller's inertia is estimated at 4e-5 kg m^2 (a light roller on the compliant wheels), so a braked intake motor stops in about 0.1 s; DECODE's estimate stays 2e-4.
-- **The hood's launch geometry.** The hood sets the launch elevation as 44 degrees plus its angle (45 degrees at the bottom of its range, 54.9 at the top): an estimate, the team's real shot table replaces it.
+- **The hood's launch geometry.** The hood sets the launch elevation as 51 degrees plus its angle (up to 78 degrees at its 27-degree stop) with flywheel efficiency 0.70, fitted to the team's competition `LaunchConstants` table.
 
 ## Making the model again
 

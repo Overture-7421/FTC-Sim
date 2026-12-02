@@ -487,7 +487,8 @@ public final class RobotRig {
         if (chassis == null || colibriServos.isEmpty()) {
             return;
         }
-        double angle = colibriAngle();
+        // Above the CAD's 60-degree stowed pose the linkage rests out of the launcher's way, not behind the turret.
+        double angle = Math.min(colibriAngle(), Math.toRadians(60.0));
         if (colibriPlate == null) {
             // The print spans the two CAD noses. Its depth and thickness are estimates, in metres.
             colibriPlate = world.addHingedPlate(chassisEntityId, new Vector3(0.015, 0.212, 0.004),

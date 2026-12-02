@@ -253,7 +253,7 @@ class RobotDesignTest {
     }
 
     @Test
-    void theHoodsServoStopHoldsItAt89DegreesAndTheJointFollowsIt() {
+    void theHoodsServoStopHoldsItAt76DegreesAndTheJointFollowsIt() {
         RobotMapping base = mapping(List.of(motor("fly", Slot.SHOOTER, false), motor("belt", Slot.CONVEYOR, false)))
                 .withTurretParts(new RobotMapping.TurretParts(
                         null, List.of(), 0, 0, false,
@@ -265,12 +265,12 @@ class RobotDesignTest {
         assertEquals(ServoCatalog.GOBILDA_SUPER_SPEED, spec.servos().get("hood").model());
         assertEquals(ServoCatalog.GOBILDA_TORQUE_5_TURN, spec.servos().get("arm").model());
         LaunchSpec.Hood hood = spec.launches().get(0).hood();
-        assertEquals(Math.toRadians(45.0), hood.elevationRadians(0.0), 1e-9, "the servo at 0: 45 degrees");
-        assertEquals(Math.toRadians(45.0 + 100.0 / RobotDesign.HOOD_RATIO), hood.elevationRadians(Math.toRadians(100.0)), 1e-9,
-                "100 degrees of servo are 19.7 degrees of hood: 64.7 degrees");
-        assertEquals(Math.toRadians(89.0), hood.elevationRadians(Math.toRadians(44.0 * RobotDesign.HOOD_RATIO)), 1e-9, "the stop is 44 degrees of hood: 89");
-        assertEquals(hood.elevationRadians(Math.toRadians(44.0 * RobotDesign.HOOD_RATIO)), hood.elevationRadians(Math.toRadians(300.0)), 1e-12, "no further");
-        assertEquals(Math.toRadians(44.0), spec.joints().servos().get(0).limit(), 1e-12, "and the drawn hood stops there too");
+        assertEquals(Math.toRadians(51.0), hood.elevationRadians(0.0), 1e-9, "the servo at 0: 51 degrees");
+        assertEquals(Math.toRadians(51.0 + 100.0 / RobotDesign.HOOD_RATIO), hood.elevationRadians(Math.toRadians(100.0)), 1e-9,
+                "100 degrees of servo are 9.9 degrees of hood: 60.9 degrees");
+        assertEquals(Math.toRadians(78.0), hood.elevationRadians(Math.toRadians(27.0 * RobotDesign.HOOD_RATIO)), 1e-9, "the stop is 27 degrees of hood: 78");
+        assertEquals(hood.elevationRadians(Math.toRadians(27.0 * RobotDesign.HOOD_RATIO)), hood.elevationRadians(Math.toRadians(300.0)), 1e-12, "no further");
+        assertEquals(Math.toRadians(27.0), spec.joints().servos().get(0).limit(), 1e-12, "and the drawn hood stops there too");
     }
 
     @Test

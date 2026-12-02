@@ -85,9 +85,9 @@ public final class BiobuzzField implements Field {
     }
 
     /**
-     * Where a robot may start under G304: on its own alliance's side, touching its own wall, facing the field, outside
-     * the LOADING ZONE and clear of every FLOWER. The centre is 0.2336 m from the wall, which suits a robot of the
-     * largest start size, 18 in. long.
+     * Where a robot may start under G304: on its own alliance's side, touching a perimeter wall, clear of every
+     * LOADING ZONE, GARDEN and FLOWER. Includes the three wall-facing spots along each alliance wall, the side-wall
+     * spot outside each GARDEN and the scoring-side corner facing along the alliance wall.
      */
     private static List<StartPose> startPoses() {
         double fromWall = FieldGeometry.HALF_M - in(9.2);
@@ -98,10 +98,14 @@ public final class BiobuzzField implements Field {
         for (int i = 0; i < x.length; i++) {
             poses.add(new StartPose("RED wall, " + redSide[i], x[i], -fromWall, Math.PI / 2));
         }
+        poses.add(new StartPose("RED audience wall", in(72.0 - 8.9707), in(23.1198 - 72.0), -Math.PI / 2));
+        poses.add(new StartPose("RED wall, scoring corner", in(72.0 - 133.1863), in(9.9251 - 72.0), 0.0));
         // The field is the same when turned half a turn about its centre, which takes the red places to the blue ones.
         for (int i = 0; i < x.length; i++) {
             poses.add(new StartPose("BLUE wall, " + blueSide[i], -x[i], fromWall, -Math.PI / 2));
         }
+        poses.add(new StartPose("BLUE scoring wall", -in(72.0 - 8.9707), -in(23.1198 - 72.0), Math.PI / 2));
+        poses.add(new StartPose("BLUE wall, audience corner", -in(72.0 - 133.1863), -in(9.9251 - 72.0), Math.PI));
         return poses;
     }
 }

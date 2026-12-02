@@ -121,13 +121,13 @@ class DrivetrainCalibrationTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"decode, 76.84", "biobuzz, 75.985802937674"})
+    @CsvSource({"decode, 76.84", "biobuzz, 83.62"})
     void theTopSpeedForwardIsWhatPedrosTunerMeasuredOnTheRealRobot(String field, double measured) {
         assertWithinTolerance(field, measured, velocity(field, false));
     }
 
     @ParameterizedTest
-    @CsvSource({"decode, 58.91", "biobuzz, 60.56961875581709"})
+    @CsvSource({"decode, 58.91", "biobuzz, 65.56"})
     void theTopSpeedSidewaysIsWhatPedrosTunerMeasuredOnTheRealRobot(String field, double measured) {
         assertWithinTolerance(field, measured, velocity(field, true));
     }
@@ -142,5 +142,50 @@ class DrivetrainCalibrationTest {
     @CsvSource({"decode, -72.06", "biobuzz, -62.232943481229135"})
     void theRobotCoastingSidewaysSlowsAsPedrosTunerMeasuredOnTheRealRobot(String field, double measured) {
         assertWithinTolerance(field, measured, zeroPowerAcceleration(field, true));
+    }
+
+    /**
+     * BIOBUZZ's competition video characterization ({@code PlayOffs_M7/speeds.csv}): full-field sprints reach 86.0 in/s
+     * forward, 64.9 in/s sideways, 5.77 rad/s yaw rate (p99.5 at 85 % turn authority) and 264 in/s^2 p95 acceleration.
+     */
+    @org.junit.jupiter.api.Test
+    void biobuzzChassisReplicatesCompetitionMatchSpeedSpinAndAccelerationEnvelope() {
+        RobotSpec spec = RobotDesign.biobuzz().spec();
+        try (Run forward = new Run(spec, false)) {
+            double peakSpeed = 0;
+            double peakAccel = 0;
+            double prev = 0;
+            for (int step = 0; step < 3 * PhysicsWorld.STEPS_PER_SECOND; step++) {
+                forward.step();
+                double current = forward.speed();
+                if (step > 2) {
+                    peakAccel = Math.max(peakAccel, (current - prev) * PhysicsWorld.STEPS_PER_SECOND);
+                }
+                peakSpeed = Math.max(peakSpeed, current);
+                prev = current;
+            }
+            assertWithinTolerance("biobuzz-sprint-vx", 86.00, peakSpeed);
+            assertTrue(peakAccel > 264.3, "launch acceleration exceeds PlayOffs_M7 p95 (264.3 in/s^2): " + peakAccel);
+        }
+        try (Run strafe = new Run(spec, true)) {
+            for (int step = 0; step < 3 * PhysicsWorld.STEPS_PER_SECOND; step++) {
+                strafe.step();
+            }
+            assertWithinTolerance("biobuzz-sprint-vy", 64.87, strafe.speed());
+        }
+        try (PhysicsWorld world = PhysicsWorld.create(Path.of(System.getProperty("ftcsim.nativeDirectory")))) {
+            world.addStaticBox(new Vector3(0, 0, -0.5), new Vector3(20, 20, 0.5));
+            MecanumChassis chassis = world.addMecanumChassis(
+                    EntityIds.CHASSIS, RobotRig.CHASSIS_KIND, spec.chassis(), Vector3.ZERO, 0);
+            double[] spin085 = {-0.85, 0.85, -0.85, 0.85};
+            for (WheelPosition wheel : WheelPosition.values()) {
+                chassis.wheelPlant(wheel, 1).applyVoltage(spin085[wheel.ordinal()] * BATTERY_VOLTS);
+            }
+            for (int step = 0; step < 2 * PhysicsWorld.STEPS_PER_SECOND; step++) {
+                world.step();
+            }
+            double wz085 = world.bodyPose(EntityIds.CHASSIS).wz();
+            assertWithinTolerance("biobuzz-spin-0.85", 5.77, wz085);
+        }
     }
 }

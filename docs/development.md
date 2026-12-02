@@ -32,6 +32,7 @@ Run from the repository root. Add `--console=plain` when a script or an agent re
 .\gradlew.bat :sim-core:test --tests "dev.ftcsim.core.kernel.FixedRateWorldTest" --rerun   # one class, even if nothing changed
 .\gradlew.bat :acceptance-tests:test -PftcSdk=12.0.0     # optional compatibility check on another SDK
 .\gradlew.bat :acceptance-tests:test -Pftcsim.hornetPackage=<folder> [-Pftcsim.hornet=<checkout>]   # with Hornet
+.\gradlew.bat :acceptance-tests:test -Pftcsim.katanaPackage=<folder> [-Pftcsim.katana=<checkout>]   # with Katana (FRC-23619-2027)
 .\gradlew.bat :project-import:test -Pftcsim.hornet=<checkout> -Pftcsim.jdk=<JDK 17-21 home>        # Hornet import test only
 .\gradlew.bat :app:run                   # the real application: window, worker process, importer
 .\gradlew.bat :app:run --args="--exit-after=30 --no-focus"   # the same, closes itself, takes no focus

@@ -72,8 +72,8 @@ public final class RobotProfiles {
                 new TurretParts(
                         new ServoMapping("turret", ServoCatalog.AXON_MINI_PLUS, false),
                         List.of(
-                                new TurretEncoder(5, ThroughBoreEncoder.V1, 5.5, 0.47461 * 360.0, true),
-                                new TurretEncoder(4, ThroughBoreEncoder.V1, 44.0 / 7.0, 0.20996 * 360.0, true)),
+                                new TurretEncoder(5, ThroughBoreEncoder.V1, 5.5, 0.0, true),
+                                new TurretEncoder(4, ThroughBoreEncoder.V1, 44.0 / 7.0, 0.45605 * 360.0, true)),
                         3.522 * 0.0254, 0.0, true,
                         List.of(
                                 mechanism(ServoRole.HOOD, "hood", ServoCatalog.GOBILDA_SUPER_SPEED),
