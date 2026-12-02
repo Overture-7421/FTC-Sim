@@ -110,9 +110,7 @@ The CAD puts the underside of the middle ring at 3.90 in (a retrieval opening of
   (G426.A), freely with 60 s or less left (G426.B), always for a NECTAR that left the field; five NECTAR per colour at setup.
   These operations are not exposed by the window. NECTAR is never handed directly to a robot.
 - **Seed.** Moves FLOWER stacks by up to 0.06 in and GARDEN and LOADING ZONE balls by up to 0.08 in.
-- **Start poses.** Six, as G304 asks: on the robot's own half, touching its own wall, facing the field, outside the LOADING ZONE
-  and clear of every FLOWER and piece: red x = 46, 0 and -58 in at 9.2 in from the wall; blue the half turn. LEAVE and PARK use
-  the robot's outline, the rectangle of `FieldSetup` (default 18 in).
+- **Start poses.** Ten, as G304 asks: on the robot's own half, touching a perimeter wall, outside the LOADING ZONE and clear of every FLOWER and piece: three along each alliance wall facing the field (`x = 46, 0, -58 in` at `9.2 in` from the red wall, and the blue half-turn), one against the side wall just outside each GARDEN (`RED audience wall`, `BLUE scoring wall`), and one in each scoring-side corner facing along the alliance wall (`RED wall, scoring corner`, `BLUE wall, audience corner`). LEAVE and PARK use the robot's outline, the rectangle of `FieldSetup` (default 18 in).
 
 ## Estimated numbers
 

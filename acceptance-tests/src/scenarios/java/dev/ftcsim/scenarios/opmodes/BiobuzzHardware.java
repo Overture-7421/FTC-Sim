@@ -144,8 +144,8 @@ public final class BiobuzzHardware {
 
     /** Where the turret points, in degrees left of the robot's front, from the two absolute encoders. */
     public static double turretDegrees(int[] pulses) {
-        double a = 0.47461 - (pulses[5] - PULSE_MIN_US) / (double) (PULSE_MAX_US - PULSE_MIN_US + 1);
-        double b = 0.20996 - (pulses[4] - PULSE_MIN_US) / (double) (PULSE_MAX_US - PULSE_MIN_US + 1);
+        double a = 0.0 - (pulses[5] - PULSE_MIN_US) / (double) (PULSE_MAX_US - PULSE_MIN_US + 1);
+        double b = 0.45605 - (pulses[4] - PULSE_MIN_US) / (double) (PULSE_MAX_US - PULSE_MIN_US + 1);
         a -= Math.floor(a);
         b -= Math.floor(b);
         double difference = b - a - Math.floor(b - a);

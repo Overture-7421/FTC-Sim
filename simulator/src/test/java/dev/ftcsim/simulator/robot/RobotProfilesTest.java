@@ -82,8 +82,8 @@ class RobotProfilesTest {
                 new TurretParts(
                         new ServoMapping("turret", "axon-mini-plus", false),
                         List.of(
-                                new TurretEncoder(5, "rev-tbe-v1", 5.5, 0.47461 * 360.0, true),
-                                new TurretEncoder(4, "rev-tbe-v1", 44.0 / 7.0, 0.20996 * 360.0, true)),
+                                new TurretEncoder(5, "rev-tbe-v1", 5.5, 0.0, true),
+                                new TurretEncoder(4, "rev-tbe-v1", 44.0 / 7.0, 0.45605 * 360.0, true)),
                         3.522 * 0.0254, 0.0, true,
                         List.of(
                                 new MechanismServo(ServoRole.HOOD, new ServoMapping("hood", "gobilda-2000-superspeed", false)),

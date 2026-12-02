@@ -61,15 +61,14 @@ class BiobuzzTeamTablesSessionTest {
             assertEquals(BiobuzzTeamTables.FLYWHEEL_TICKS[i], solution.flywheelTicksPerSecond, 1e-6, "speed at " + inches + " in");
             assertEquals((BiobuzzTeamTables.HOOD_COMMAND[i] + 1.0) / 2.0, solution.hoodPosition, 1e-9, "hood at " + inches + " in");
         }
-        Pose tooClose = new Pose(red[0] + 30 * INCH + 0.0894588, red[1], Math.PI);
+        Pose tooClose = new Pose(red[0] + 20 * INCH + 0.0894588, red[1], Math.PI);
         assertTrue(!BiobuzzTeamTables.PLAN.solve(tooClose, BiobuzzHive.Alliance.RED, BiobuzzHive.Tilt.AUDIENCE_UP, Double.NaN).feasible,
-                "the team's table starts at 36 in; its code would throw nearer than that");
+                "the team's table starts at 24.3 in");
     }
 
     private static Stream<Arguments> places() {
-        // Near, to the side, far and in the corner of the open (audience) side of the red HIVE, 41 to 72 in from its CELL. Further round
-        // than y = 1.1 the camera never sees the HIVE's tags, so the pose stays the approximate start and nothing is fed.
-        double[][] red = {{1.4, -0.5}, {1.5, -1.0}, {1.0, -1.5}, {1.55, -1.55}, {1.5, 0.8}, {1.5, 1.1}};
+        // Near, to the side, far and in the corner of the open (audience) side of the red HIVE, 26 to 58 in from its CELL.
+        double[][] red = {{1.1, -0.5}, {1.3, -0.8}, {1.4, -1.0}, {1.0, -1.5}, {1.5, -1.4}, {1.3, 0.25}};
         return Stream.of(red).flatMap(place -> Stream.of(
                 Arguments.of(Alliance.RED, place[0], place[1]),
                 Arguments.of(Alliance.BLUE, -place[0], -place[1])));

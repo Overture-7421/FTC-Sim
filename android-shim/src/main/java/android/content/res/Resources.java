@@ -93,14 +93,39 @@ public class Resources {
      * consulted: resource names are unique across the libraries of one app.
      */
     public int getIdentifier(String name, String defType, String defPackage) {
-        String entry = name.substring(name.indexOf(':') + 1);
+        int colon = name.indexOf(':');
+        String pkg = colon >= 0 ? name.substring(0, colon) : defPackage;
+        String entry = name.substring(colon + 1);
         String type = defType;
         int slash = entry.indexOf('/');
         if (slash >= 0) {
             type = entry.substring(0, slash);
             entry = entry.substring(slash + 1);
         }
-        return type == null ? 0 : identifiers.getOrDefault(type + "/" + entry.replace('.', '_'), 0);
+        if (type == null) {
+            return 0;
+        }
+        String symbol = entry.replace('.', '_');
+        Integer known = identifiers.get(type + "/" + symbol);
+        if (known != null) {
+            return known;
+        }
+        return "id".equals(type) ? lookupGeneratedId(symbol, pkg) : 0;
+    }
+
+    private static int lookupGeneratedId(String symbol, String defPackage) {
+        ClassLoader loader = Resources.class.getClassLoader();
+        for (String pkg : defPackage == null
+                ? java.util.List.of("org.firstinspires.ftc.ftccommon")
+                : java.util.List.of(defPackage, "org.firstinspires.ftc.ftccommon")) {
+            try {
+                Class<?> ids = Class.forName(pkg + ".R$id", false, loader);
+                return ids.getField(symbol).getInt(null);
+            } catch (ReflectiveOperationException ignored) {
+                // try the next R$id class
+            }
+        }
+        return 0;
     }
 
     public String getString(int id) {

@@ -296,14 +296,14 @@ class FieldTest {
     @Test
     void everyStartPoseIsInsideTheFieldAgainstItsOwnWallAndClearOfEveryPiece() {
         List<StartPose> poses = FIELD.description().startPoses();
-        assertEquals(6, poses.size());
+        assertEquals(10, poses.size());
         try (Arena arena = new Arena(1, Alliance.RED)) {
             for (StartPose pose : poses) {
                 boolean red = pose.name().startsWith("RED");
                 assertEquals(red ? -1 : 1, Math.signum(pose.y()), pose.name());
-                assertEquals(FieldGeometry.HALF_M - in(9.2), Math.abs(pose.y()), 1e-9, pose.name());
-                assertEquals(red ? Math.PI / 2 : -Math.PI / 2, pose.headingRadians(), 1e-9, "faces the field");
-                // An 18 in square robot, turned to face the field, covers 9 in either side of the pose.
+                double nearestWall = Math.min(FieldGeometry.HALF_M - Math.abs(pose.x()), FieldGeometry.HALF_M - Math.abs(pose.y()));
+                assertTrue(nearestWall >= in(8.9) && nearestWall <= in(10.0), pose.name() + " touches a perimeter wall: " + nearestWall);
+                // An 18 in square robot covers 9 in either side of the pose.
                 for (BodyState body : arena.world.snapshot().bodies()) {
                     if (Assessment.isPiece(body.kind())) {
                         boolean overlaps = Math.abs(body.x() - pose.x()) < in(9.0) + PieceModel.radiusOf(body.kind())

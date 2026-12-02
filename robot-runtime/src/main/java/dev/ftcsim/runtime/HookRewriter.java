@@ -47,6 +47,7 @@ public final class HookRewriter implements BytecodeTransformer {
 
     private final class Rewriter extends ClassVisitor {
         boolean changed;
+        private int classVersion;
         private String className;
 
         Rewriter(ClassVisitor next) {
@@ -55,6 +56,7 @@ public final class HookRewriter implements BytecodeTransformer {
 
         @Override
         public void visit(int version, int access, String name, String signature, String superName, String[] interfaces) {
+            classVersion = version;
             className = name;
             super.visit(version, access, name, signature, superName, interfaces);
         }
@@ -151,7 +153,9 @@ public final class HookRewriter implements BytecodeTransformer {
             public void visitMaxs(int maxStack, int maxLocals) {
                 super.visitLabel(end);
                 super.visitLabel(handler);
-                super.visitFrame(Opcodes.F_FULL, locals.length, locals, 1, new Object[] {"java/lang/Throwable"});
+                if ((classVersion & 0xFFFF) >= Opcodes.V1_6) {
+                    super.visitFrame(Opcodes.F_FULL, locals.length, locals, 1, new Object[] {"java/lang/Throwable"});
+                }
                 callHook(mv, "lockReleased");
                 super.visitInsn(Opcodes.ATHROW);
                 super.visitTryCatchBlock(start, end, handler, null);

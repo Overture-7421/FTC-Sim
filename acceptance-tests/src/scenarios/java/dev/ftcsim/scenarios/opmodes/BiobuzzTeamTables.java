@@ -16,11 +16,11 @@ public final class BiobuzzTeamTables implements BiobuzzShotPlan {
     public static final BiobuzzTeamTables PLAN = new BiobuzzTeamTables();
 
     /** Distance from the turret's pivot to the CELL, in inches. */
-    public static final double[] DISTANCES_IN = {36.0, 60.0, 84.0, 108.0, 132.0, 156.0};
+    public static final double[] DISTANCES_IN = {24.3, 30.2, 35.6, 40.4, 45.4, 50.9, 54.0, 59.2, 64.1};
     /** The flywheels' speed, in encoder ticks a second. */
-    public static final double[] FLYWHEEL_TICKS = {1690.0, 1830.0, 1990.0, 2150.0, 2310.0, 2460.0};
+    public static final double[] FLYWHEEL_TICKS = {1150.0, 1200.0, 1275.0, 1325.0, 1350.0, 1350.0, 1375.0, 1375.0, 1375.0};
     /** The team's hood command, -1 to 1; the servo is sent {@code (command + 1) / 2}. */
-    public static final double[] HOOD_COMMAND = {-0.120, -0.386, -0.572, -0.710, -0.814, -0.894};
+    public static final double[] HOOD_COMMAND = {0.50, 0.30, -0.10, -0.30, -0.45, -0.60, -0.70, -0.75, -0.75};
 
     /** The CELL the team aims at, in Pedro Pathing inches: the HIVE's X for each alliance, the Y of each CELL. */
     static final double RED_X = 59.26;
@@ -63,7 +63,8 @@ public final class BiobuzzTeamTables implements BiobuzzShotPlan {
             return new BiobuzzShotSolver.Solution(false, reason, bearing, metres, Double.NaN, Double.NaN, 0.0, 0.0, aim);
         }
         double hood = (HOOD.get(inches) + 1.0) / 2.0;
-        double elevation = BiobuzzShotSolver.ELEVATION_BASE_DEGREES + hood * BiobuzzShotSolver.HOOD_DEGREES_PER_POSITION;
+        double elevation = BiobuzzShotSolver.ELEVATION_BASE_DEGREES
+                + Math.min(BiobuzzShotSolver.HOOD_RANGE_DEGREES, hood * BiobuzzShotSolver.HOOD_DEGREES_PER_POSITION);
         return new BiobuzzShotSolver.Solution(true, BiobuzzShotSolver.Reason.NONE, bearing, metres, elevation, hood, TICKS.get(inches), 0.0, aim);
     }
 
