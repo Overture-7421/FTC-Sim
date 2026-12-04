@@ -30,7 +30,7 @@ Digital and analog pins are not sensors and are not mapped. A servo is mapped on
    - Keep what robot code can see of the real device: boot and calibration times, register quantisation, what it holds while calibrating.
    - Read a design setting (such as a place in the factory) from `config`; a setting never asked for is rejected, so a typo fails loudly.
    - Keep timers on `nowNanos` and measurements on the physics step. `nowNanos` can be a few milliseconds past the last step, because the hub moves its I2C transactions' time on while the SDK polls.
-3. **Register it:** one line in `DeviceModels.standard()` and, for a sensor with one fixed bus, a constant of `HardwareDirectory.Sensor` naming it and its bus on the parent hub (a colour sensor is instead declared with a name, hub and bus: `WiringTable.Builder.colorSensor`, `RobotSpec.colorSensors`). `RobotRig` attaches the model with the settings `RobotDesign` gives it.
+3. **Register it:** one line in `DeviceModels.standard()` and, for a sensor with one fixed bus, a constant of `HardwareDirectory.Sensor` naming it and its bus on the parent hub (a colour sensor is instead declared with a name, hub and bus: `WiringTable.Builder.colorSensor`, `RobotSpec.colorSensors`). `RobotRig` attaches the model with the settings `RobotProfiles` gives it.
 4. **Bind it by class** in `I2cDriverProvider` and `WiringTable`.
 
 A model is called only by the scheduled side, needs no locking and must not wait for another thread ("Threads and the bus" in the documentation of `dev.ftcsim.hardware.lynx`).

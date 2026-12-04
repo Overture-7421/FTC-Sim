@@ -12,7 +12,7 @@ import dev.ftcsim.contracts.session.MatchState;
 import dev.ftcsim.contracts.session.MatchStatus;
 import dev.ftcsim.contracts.world.BodyPose;
 import dev.ftcsim.field.EntityIds;
-import dev.ftcsim.simulator.robot.RobotDesign;
+import dev.ftcsim.simulator.robot.RobotProfiles;
 import dev.ftcsim.simulator.robot.RobotSpec;
 import dev.ftcsim.simulator.SimulationSession;
 import java.io.IOException;
@@ -37,7 +37,7 @@ class MatchSessionTest {
 
     @BeforeAll
     static void loadProfile() throws IOException {
-        hornet = RobotDesign.decode().spec();
+        hornet = RobotProfiles.hornet();
     }
 
     private static MatchStatus status(MatchState state, long elapsed, long duration) {

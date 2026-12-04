@@ -31,9 +31,8 @@ import dev.ftcsim.physics.PhysicsWorld;
 import dev.ftcsim.physics.Vector3;
 import dev.ftcsim.physics.WheelPosition;
 import dev.ftcsim.simulator.robot.MotorCatalog;
-import dev.ftcsim.simulator.robot.RobotDesign;
 import dev.ftcsim.simulator.robot.RobotException;
-import dev.ftcsim.simulator.robot.RobotMapping;
+import dev.ftcsim.simulator.robot.RobotProfiles;
 import dev.ftcsim.simulator.robot.RobotSpec;
 import dev.ftcsim.simulator.robot.ServoCatalog;
 import java.util.ArrayList;
@@ -299,7 +298,7 @@ public final class RobotRig {
     /** The OctoQuad's settings: the encoders of the turret on the ports the mapping gave them. */
     private static Map<String, Object> octoQuadSettings(RobotSpec.Turret turret) {
         Map<String, Object> settings = new LinkedHashMap<>();
-        for (RobotMapping.TurretEncoder encoder : turret.encoders()) {
+        for (RobotSpec.TurretEncoder encoder : turret.encoders()) {
             String prefix = "encoder" + encoder.channel() + ".";
             settings.put(prefix + "model", encoder.model());
             settings.put(prefix + "turns", encoder.turnsPerTurretTurn());
@@ -536,7 +535,7 @@ public final class RobotRig {
         values[RobotJoint.INTAKE.ordinal()] = shaftTurns(joints.intake(), joints.intakeSign(), joints.intakeRatio());
         values[RobotJoint.CONVEYOR.ordinal()] = shaftTurns(joints.conveyor(), joints.conveyorSign(), joints.conveyorRatio());
         values[RobotJoint.FLYWHEEL.ordinal()] = shaftTurns(joints.flywheel(), joints.flywheelSign(), joints.flywheelRatio());
-        values[RobotJoint.HOOD.ordinal()] = RobotDesign.HOOD_REST_RADIANS;
+        values[RobotJoint.HOOD.ordinal()] = RobotProfiles.HOOD_REST_RADIANS;
         for (RobotSpec.ServoJoint servoJoint : joints.servos()) {
             values[servoJoint.joint().ordinal()] = servoJointAngle(servoJoint);
         }
@@ -546,7 +545,7 @@ public final class RobotRig {
             values[RobotJoint.COLIBRI_RIGHT.ordinal()] = angle;
         }
         double yaw = turretYawRadians();
-        List<RobotMapping.TurretEncoder> encoders = turretSpec.encoders();
+        List<RobotSpec.TurretEncoder> encoders = turretSpec.encoders();
         if (!encoders.isEmpty()) {
             values[RobotJoint.ENCODER_A.ordinal()] = -yaw * encoders.getFirst().turnsPerTurretTurn();
         }

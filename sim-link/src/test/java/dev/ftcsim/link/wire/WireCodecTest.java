@@ -208,7 +208,7 @@ class WireCodecTest {
     void aListThatClaimsMoreEntriesThanTheMessageHasBytesForIsRefusedBeforeAnythingIsAllocatedForIt() {
         for (int claimed : new int[] {Protocol.MAX_LIST, 1, Integer.MAX_VALUE, Protocol.MAX_LIST + 1, -1, Integer.MIN_VALUE}) {
             WireWriter w = new WireWriter(32);
-            w.unsignedByte(Protocol.SNAPSHOT);
+            w.unsignedByte(WireCodec.SNAPSHOT);
             w.longInteger(1);
             w.longInteger(2);
             w.integer(claimed);
@@ -223,7 +223,7 @@ class WireCodecTest {
     void textThatClaimsMoreBytesThanThereAreOrMoreThanTheBoundIsRefused() {
         for (int claimed : new int[] {5, Protocol.MAX_STRING_BYTES, Protocol.MAX_STRING_BYTES + 1, Integer.MAX_VALUE, -1}) {
             WireWriter w = new WireWriter(16);
-            w.unsignedByte(Protocol.FAILED);
+            w.unsignedByte(WireCodec.FAILED);
             w.integer(claimed);
             w.unsignedByte('a');
 
@@ -234,7 +234,7 @@ class WireCodecTest {
     @Test
     void textThatIsNotValidUtf8IsRefused() {
         WireWriter w = new WireWriter(16);
-        w.unsignedByte(Protocol.FAILED);
+        w.unsignedByte(WireCodec.FAILED);
         w.integer(2);
         w.unsignedByte(0xC3);
         w.unsignedByte(0x28);
@@ -247,7 +247,7 @@ class WireCodecTest {
     @Test
     void aFlagThatIsNeitherZeroNorOneIsRefused() {
         WireWriter w = new WireWriter(4);
-        w.unsignedByte(Protocol.SET_PAUSED);
+        w.unsignedByte(WireCodec.SET_PAUSED);
         w.unsignedByte(2);
 
         assertThrows(WireException.class, () -> WireCodec.decodeCommand(w.finish()));
@@ -304,7 +304,7 @@ class WireCodecTest {
     @Test
     void aCatalogueThatClaimsMoreFieldsThanItHasBytesForIsRefusedBeforeAnythingIsAllocatedForIt() {
         WireWriter w = new WireWriter(8);
-        w.unsignedByte(Protocol.CATALOGUE);
+        w.unsignedByte(WireCodec.CATALOGUE);
         w.integer(Protocol.MAX_LIST);
 
         WireException error = assertThrows(WireException.class, () -> WireCodec.decodeEvent(w.finish()));
@@ -315,7 +315,7 @@ class WireCodecTest {
     @Test
     void aSnapshotWhoseBodiesAreNotInOrderIsRefusedWithAWireExceptionAndNotAnUncheckedOne() {
         WireWriter w = new WireWriter(100);
-        w.unsignedByte(Protocol.SNAPSHOT);
+        w.unsignedByte(WireCodec.SNAPSHOT);
         w.longInteger(1);
         w.longInteger(2);
         w.integer(2);
@@ -337,7 +337,7 @@ class WireCodecTest {
     void aGamepadNumberIsNotTheDecodersToJudgeSoTheWorkerCanRefuseItInsteadOfDroppingTheConnection() throws WireException {
         for (int number : new int[] {0, 3, 255}) {
             WireWriter pad = new WireWriter(40);
-            pad.unsignedByte(Protocol.SET_GAMEPAD);
+            pad.unsignedByte(WireCodec.SET_GAMEPAD);
             pad.unsignedByte(number);
             for (int i = 0; i < 6; i++) {
                 pad.floatBits(0f);
@@ -353,7 +353,7 @@ class WireCodecTest {
     @Test
     void valuesThatNoCommandCanHaveAreRefused() {
         WireWriter extraButton = new WireWriter(40);
-        extraButton.unsignedByte(Protocol.SET_GAMEPAD);
+        extraButton.unsignedByte(WireCodec.SET_GAMEPAD);
         extraButton.unsignedByte(1);
         for (int i = 0; i < 6; i++) {
             extraButton.floatBits(0f);
@@ -363,27 +363,15 @@ class WireCodecTest {
 
         for (double speed : new double[] {0.0, -1.0, Double.NaN, Double.POSITIVE_INFINITY}) {
             WireWriter w = new WireWriter(16);
-            w.unsignedByte(Protocol.SET_SPEED);
+            w.unsignedByte(WireCodec.SET_SPEED);
             w.doubleBits(speed);
             assertThrows(WireException.class, () -> WireCodec.decodeCommand(w.finish()), "speed " + speed);
         }
 
         WireWriter alliance = new WireWriter(100);
-        alliance.unsignedByte(Protocol.OPEN);
-        alliance.string("robot");
-        alliance.integer(0);
-        alliance.doubleBits(11.3);
-        alliance.doubleBits(96);
-        alliance.string("goBILDA-bare-6000");
-        alliance.doubleBits(1);
-        alliance.string("UP");
-        alliance.string("FORWARD");
-        for (int i = 0; i < 6; i++) {
-            alliance.doubleBits(0);
-        }
-        for (String text : new String[] {"q", "none"}) {
-            alliance.string(text);
-        }
+        alliance.unsignedByte(WireCodec.OPEN);
+        alliance.string("q");
+        alliance.string("none");
         alliance.unsignedByte(9);
         alliance.longInteger(0);
         for (int i = 0; i < 4; i++) {

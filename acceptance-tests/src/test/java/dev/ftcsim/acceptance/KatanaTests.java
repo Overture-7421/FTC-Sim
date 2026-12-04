@@ -25,7 +25,7 @@ import dev.ftcsim.importer.pack.PreparedProgram;
 import dev.ftcsim.link.RemoteSimulatorLink;
 import dev.ftcsim.simulator.RobotProgram;
 import dev.ftcsim.simulator.SimulationSession;
-import dev.ftcsim.simulator.robot.RobotDesign;
+import dev.ftcsim.simulator.robot.RobotProfiles;
 import dev.ftcsim.simulator.robot.RobotSpec;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -80,7 +80,7 @@ class KatanaTests {
     void everyOpModeInitialisesStartsAndStopsCleanly() throws Exception {
         PreparedProgram prepared = KatanaFixture.prepared();
         RobotProgram program = KatanaFixture.program(prepared);
-        RobotSpec profile = RobotDesign.biobuzz().spec();
+        RobotSpec profile = RobotProfiles.biobuzz();
 
         List<OpModeDescriptor> opModes;
         StartPose first = startPose("RED wall, centre");
@@ -118,7 +118,7 @@ class KatanaTests {
     void autoTippingTipsTheHiveFromPreloadsCollectsGardenAndFlowerBallsAndParksOnBothAlliances() throws Exception {
         PreparedProgram prepared = KatanaFixture.prepared();
         RobotProgram program = KatanaFixture.program(prepared);
-        RobotSpec profile = RobotDesign.biobuzz().spec();
+        RobotSpec profile = RobotProfiles.biobuzz();
 
         for (Alliance alliance : List.of(Alliance.RED, Alliance.BLUE)) {
             StartPose start = startPose(alliance == Alliance.RED ? "RED audience wall" : "BLUE scoring wall");
@@ -167,7 +167,7 @@ class KatanaTests {
     void autoParkWaitsAndParksInTheLoadingZoneOnBothAlliances() throws Exception {
         PreparedProgram prepared = KatanaFixture.prepared();
         RobotProgram program = KatanaFixture.program(prepared);
-        RobotSpec profile = RobotDesign.biobuzz().spec();
+        RobotSpec profile = RobotProfiles.biobuzz();
 
         for (Alliance alliance : List.of(Alliance.RED, Alliance.BLUE)) {
             StartPose start = startPose(alliance == Alliance.RED ? "RED wall, scoring corner" : "BLUE wall, audience corner");
@@ -191,7 +191,7 @@ class KatanaTests {
     void teleopExercisesEveryMechanismAndReplicatesCompetitionChassisSpeeds() throws Exception {
         PreparedProgram prepared = KatanaFixture.prepared();
         RobotProgram program = KatanaFixture.program(prepared);
-        RobotSpec profile = RobotDesign.biobuzz().spec();
+        RobotSpec profile = RobotProfiles.biobuzz();
         StartPose start = startPose("RED wall, centre");
 
         try (TestSessions.Handle handle = TestSessions.open(

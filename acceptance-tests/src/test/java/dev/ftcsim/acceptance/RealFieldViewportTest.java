@@ -16,7 +16,7 @@ import dev.ftcsim.game.biobuzz.BiobuzzIds;
 import dev.ftcsim.game.decode.DecodeField;
 import dev.ftcsim.physics.MecanumConfig;
 import dev.ftcsim.physics.Vector3;
-import dev.ftcsim.simulator.robot.RobotDesign;
+import dev.ftcsim.simulator.robot.RobotProfiles;
 import dev.ftcsim.simulator.robot.RobotSpec;
 import dev.ftcsim.simulator.SimulationSession;
 import dev.ftcsim.ui.render.FieldRenderer;
@@ -62,7 +62,7 @@ class RealFieldViewportTest {
     }
 
     private static Run open(Field field, Alliance alliance, String startPrefix) throws IOException {
-        RobotSpec profile = RobotDesign.decode().spec();
+        RobotSpec profile = RobotProfiles.hornet();
         StartPose start = field.description().startPoses().stream()
                 .filter(pose -> pose.name().startsWith(startPrefix))
                 .findFirst()

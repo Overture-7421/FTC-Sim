@@ -2,7 +2,7 @@ package dev.ftcsim.acceptance;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.ftcsim.simulator.robot.RobotDesign;
+import dev.ftcsim.simulator.robot.RobotProfiles;
 import dev.ftcsim.simulator.robot.RobotSpec;
 import dev.ftcsim.simulator.SimulationSession;
 import org.junit.jupiter.api.Test;
@@ -20,7 +20,7 @@ class SessionSpeedTest {
 
     @Test
     void aProgramThatOnlySpinsRunsFasterThanTheClock() throws Exception {
-        RobotSpec hornet = RobotDesign.decode().spec();
+        RobotSpec hornet = RobotProfiles.hornet();
         try (TestSessions.Handle handle = TestSessions.open(hornet, 0, 0, 0)) {
             SimulationSession session = handle.session;
             session.init("Busy Wait");

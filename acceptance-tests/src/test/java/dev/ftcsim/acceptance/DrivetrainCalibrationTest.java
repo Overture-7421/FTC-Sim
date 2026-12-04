@@ -9,7 +9,7 @@ import dev.ftcsim.physics.MecanumChassis;
 import dev.ftcsim.physics.PhysicsWorld;
 import dev.ftcsim.physics.Vector3;
 import dev.ftcsim.physics.WheelPosition;
-import dev.ftcsim.simulator.robot.RobotDesign;
+import dev.ftcsim.simulator.robot.RobotProfiles;
 import dev.ftcsim.simulator.robot.RobotSpec;
 import dev.ftcsim.simulator.RobotRig;
 import java.nio.file.Path;
@@ -88,7 +88,7 @@ class DrivetrainCalibrationTest {
 
     /** What the velocity tuners report: the speed at full power once the robot has travelled 48 inches from rest. */
     private double velocity(String field, boolean sideways) {
-        try (Run run = new Run(RobotDesign.forField(field).spec(), sideways)) {
+        try (Run run = new Run(RobotProfiles.forField(field), sideways)) {
             while (run.inchesTravelled() < RUN_INCHES) {
                 run.step();
             }
@@ -101,7 +101,7 @@ class DrivetrainCalibrationTest {
      * second, its motors float, and the mean acceleration is taken until it is slower than 0.1 inch per second.
      */
     private double zeroPowerAcceleration(String field, boolean sideways) {
-        try (Run run = new Run(RobotDesign.forField(field).spec(), sideways)) {
+        try (Run run = new Run(RobotProfiles.forField(field), sideways)) {
             while (run.speed() <= COAST_FROM_INCHES_PER_SECOND) {
                 run.step();
             }
@@ -150,7 +150,7 @@ class DrivetrainCalibrationTest {
      */
     @org.junit.jupiter.api.Test
     void biobuzzChassisReplicatesCompetitionMatchSpeedSpinAndAccelerationEnvelope() {
-        RobotSpec spec = RobotDesign.biobuzz().spec();
+        RobotSpec spec = RobotProfiles.biobuzz();
         try (Run forward = new Run(spec, false)) {
             double peakSpeed = 0;
             double peakAccel = 0;

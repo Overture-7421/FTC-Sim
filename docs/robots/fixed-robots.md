@@ -2,7 +2,7 @@
 
 This page says which robots FTC-Sim simulates: Hornet's and BIOBUZZ's, both built into the simulator. A team's project is run on the robot of the game it plays; nothing about the robot is read from the team's project.
 
-**The robots are fixed, and sensors are fixed and ideal.** The simulator is the team's own, so its two robots are data in code: `dev.ftcsim.simulator.robot.RobotProfiles` holds each as a `RobotMapping` (which motor name of the team's code is which part, the motor model, ratio and mirroring, the body numbers, the hub mounting, the Limelight mount, the servos and the colour sensors), and `RobotDesign` turns it into the `RobotSpec` the simulator builds from (the numbers of the robot the simulator was fitted to: [hornet-fit.md](hornet-fit.md)). Nothing is edited in a window and no file is read from a project: the session request names a field, and the worker builds the robot of that field with `RobotDesign.forField(field).spec()` ([link](../architecture/link.md)). To refit a robot, edit `RobotProfiles` ([development](../development.md)); `RobotProfilesTest` pins every number of both.
+**The robots are fixed, and sensors are fixed and ideal.** The simulator is the team's own, so its two robots are built directly into code: `dev.ftcsim.simulator.robot.RobotProfiles` produces each as a `RobotSpec` (which motor name of the team's code is on which port, the motor model, ratio and mirroring, the body numbers, the hub mounting, the Limelight mount, the servos, the colour sensors and the fitted mechanism numbers: [hornet-fit.md](hornet-fit.md)). Nothing is edited in a window and no file is read from a project: the session request names a field, and the worker builds the robot of that field with `RobotProfiles.forField(field)` ([link](../architecture/link.md)). To refit a robot, edit `RobotProfiles` ([development](../development.md)); `RobotProfilesTest` pins every number of both.
 
 | Field | Robot |
 |---|---|
@@ -18,7 +18,7 @@ A name the team's code asks the hardware map for that the profile lacks (a secon
 | DECODE | Four mecanum wheels, an intake roller, a conveyor, a shooter of two flywheels. No turret. |
 | BIOBUZZ | The same robot plus a **turret** that turns the launcher (and the Limelight) about the vertical axis, driven by a continuous-rotation servo, with two absolute encoders on an OctoQuad, a hood, a stopper and two colibri arms. |
 
-**A part exists only when the profile gives it a motor.** Each part has its own rotor load and friction (`RobotDesign`); `RobotDesignTest` spells out every constant of Hornet's robot, so changing a fitted number fails a test.
+**Each part has its own rotor load and friction (`RobotProfiles`).** `RobotProfilesTest` spells out every constant of both Hornet's and BIOBUZZ's `RobotSpec`, so changing a fitted number fails a test.
 
 | Part | Design |
 |---|---|
@@ -33,7 +33,7 @@ A name the team's code asks the hardware map for that the profile lacks (a secon
 
 ## The profile
 
-`RobotMapping` is the shape of a profile. Its `problems()` says what would stop the simulator building a robot from one (the builder's invariants: motor names listed once, at most 8 motors on the two hubs, four wheels or none and one motor per wheel, at most one driver for the turret, one servo per role and per name, at most two colour sensors); the two profiles have none, and `RobotProfilesTest` checks it.
+`RobotProfiles` builds each robot directly into a `RobotSpec` (hubs, chassis, motors, servos, turret, mechanisms, IMU, colour sensors, Limelight and visual joints), and `RobotProfilesTest` pins every number of both.
 
 | Field | Meaning |
 |---|---|
@@ -63,7 +63,7 @@ One colour sensor, `upSensor`, on the Control Hub's I2C bus 2, 0.12 m behind the
 
 ### BIOBUZZ's profile
 
-From the team's post-competition robot code (`Overture/FRC-23619-2027`, branch `sim-pruebas` commit `3dd1160`), its competition match kinematics (`PlayOffs_M7/speeds.csv`) and its CAD (`RobotDesign`, `MotorCatalog`, `ServoCatalog`). Name `BIOBUZZ`, 112 mm wheels, CAD chassis length 0.409 m and wheel centres at 0.2424 m wheelbase by 0.3544 m track, hub `UP`/`FORWARD`, Limelight on the turret at `RobotDesign.BIOBUZZ_CAMERA` (0.2275, 0, 0.2486 m from the chassis centre: 5.435 in ahead of the turret pivot, 16.969 in above the floor, pitch 41 degrees).
+From the team's post-competition robot code (`Overture/FRC-23619-2027`, branch `sim-pruebas` commit `3dd1160`), its competition match kinematics (`PlayOffs_M7/speeds.csv`) and its CAD (`RobotProfiles`, `MotorCatalog`, `ServoCatalog`). Name `BIOBUZZ`, 112 mm wheels, CAD chassis length 0.409 m and wheel centres at 0.2424 m wheelbase by 0.3544 m track, hub `UP`/`FORWARD`, Limelight on the turret at `RobotProfiles.BIOBUZZ_CAMERA` (0.2275, 0, 0.2486 m from the chassis centre: 5.435 in ahead of the turret pivot, 16.969 in above the floor, pitch 41 degrees).
 
 | Mechanism | Motor or servo | Ratio | In the simulator |
 |---|---|---|---|

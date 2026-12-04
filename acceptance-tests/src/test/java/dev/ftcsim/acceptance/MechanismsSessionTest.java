@@ -8,22 +8,24 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import dev.ftcsim.contracts.field.Alliance;
 import dev.ftcsim.contracts.robot.GamepadState;
 import dev.ftcsim.contracts.snapshot.BodyState;
+import dev.ftcsim.contracts.snapshot.RobotJoint;
 import dev.ftcsim.contracts.world.BodyPose;
 import dev.ftcsim.contracts.world.Vec3;
 import dev.ftcsim.field.FieldSetup;
 import dev.ftcsim.game.decode.DecodeField;
+import dev.ftcsim.mechanisms.Condition;
+import dev.ftcsim.mechanisms.LaunchSpec;
+import dev.ftcsim.mechanisms.StorageSpec;
 import dev.ftcsim.simulator.robot.MotorCatalog;
-import dev.ftcsim.simulator.robot.RobotDesign;
-import dev.ftcsim.simulator.robot.RobotMapping;
-import dev.ftcsim.simulator.robot.RobotMapping.MotorMapping;
-import dev.ftcsim.simulator.robot.RobotMapping.Slot;
+import dev.ftcsim.simulator.robot.RobotProfiles;
 import dev.ftcsim.simulator.robot.RobotSpec;
 import dev.ftcsim.simulator.robot.ServoCatalog;
 import dev.ftcsim.simulator.SimulationSession;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
@@ -46,16 +48,24 @@ class MechanismsSessionTest {
     private static final double SERVO_TURRET_RATIO = 2.75;
     private static final String BARE = MotorCatalog.GOBILDA_BARE;
 
-    /** Hornet's robot but for the names its OpMode of the fixture uses: four wheels, the roller, the belt and two flywheels. */
-    private static final RobotMapping MAPPING = RobotMapping.empty("mechanism test rig").withMotors(List.of(
-            new MotorMapping("frontLeft", Slot.FRONT_LEFT, BARE, true),
-            new MotorMapping("backLeft", Slot.REAR_LEFT, BARE, true),
-            new MotorMapping("frontRight", Slot.FRONT_RIGHT, BARE, false),
-            new MotorMapping("backRight", Slot.REAR_RIGHT, BARE, false),
-            new MotorMapping("intake", Slot.INTAKE, BARE, false, GEARED),
-            new MotorMapping("up", Slot.CONVEYOR, BARE, false, GEARED),
-            new MotorMapping("shooterLeft", Slot.SHOOTER, BARE, false),
-            new MotorMapping("shooterRight", Slot.SHOOTER, BARE, false)));
+    /** Hornet's robot with the conveyor renamed to "up" and unmirrored for the fixture OpMode. */
+    private static RobotSpec mechanismRig() {
+        RobotSpec hornet = RobotProfiles.hornet();
+        Map<String, RobotSpec.Motor> motors = new LinkedHashMap<>();
+        hornet.motors().forEach((name, motor) -> motors.put("upMotor".equals(name) ? "up" : name, motor));
+        StorageSpec baseStorage = hornet.storages().get(0);
+        List<StorageSpec.Drive> drives = List.of(
+                baseStorage.drives().get(0),
+                new StorageSpec.Drive("up", 0.02 / GEARED, 1, 0.15, baseStorage.lengthMeters()));
+        StorageSpec storage = new StorageSpec(baseStorage.name(), baseStorage.capacity(), baseStorage.path(), drives);
+        LaunchSpec baseLaunch = hornet.launches().get(0);
+        LaunchSpec launch = new LaunchSpec(
+                baseLaunch.name(), baseLaunch.storage(), List.of(Condition.atLeast("up", 20.0 * GEARED)),
+                baseLaunch.wheels(), baseLaunch.efficiency(), baseLaunch.direction(), baseLaunch.dribbleSpeed());
+        return new RobotSpec(
+                "mechanism test rig", hornet.hubs(), hornet.chassis(), motors, Map.of(), null,
+                List.of(storage), hornet.captures(), List.of(launch), hornet.imu(), List.of(), hornet.limelight(), RobotSpec.Joints.NONE);
+    }
 
     private static GamepadState pad(float rightTrigger, boolean a) {
         return new GamepadState(
@@ -69,7 +79,7 @@ class MechanismsSessionTest {
 
     @Test
     void thePiecesInFrontOfTheIntakeAreTakenInThenCarriedThenShotWhenTheFlywheelsAreUpToSpeed() throws IOException {
-        RobotSpec robot = RobotDesign.decode().spec(MAPPING);
+        RobotSpec robot = mechanismRig();
         try (TestSessions.Handle handle = TestSessions.open(robot, new TestField(), 0, 0, 0)) {
             SimulationSession session = handle.session;
             session.init("Intake Shooter");
@@ -101,7 +111,7 @@ class MechanismsSessionTest {
 
     @Test
     void aSensorOnTheRobotSeesAPieceTheRobotCarriesThoughItIsNotInThePhysicsWorld() throws IOException {
-        RobotSpec robot = RobotDesign.decode().spec(MAPPING);
+        RobotSpec robot = mechanismRig();
         try (TestSessions.Handle handle = TestSessions.open(robot, new TestField(), 0, 0, 0)) {
             SimulationSession session = handle.session;
             session.init("Intake Shooter");
@@ -126,7 +136,7 @@ class MechanismsSessionTest {
 
     @Test
     void thePiecesTheFieldHoldsInReserveCanBeLoadedIntoTheRobotAsAPreload() throws IOException {
-        RobotSpec robot = RobotDesign.decode().spec(MAPPING);
+        RobotSpec robot = mechanismRig();
         try (TestSessions.Handle handle = TestSessions.open(robot, new TestField(), 0, 0, 0)) {
             assertEquals(2, handle.session.preload("magazine", TestField.PIECE_KIND, 5), "the reserve only holds two");
 
@@ -137,7 +147,7 @@ class MechanismsSessionTest {
 
     @Test
     void aSessionOnTheRealFieldsStartsWithThreeArtifactsInTheRobotAndAWorldResetLoadsThemAgain() throws IOException {
-        RobotSpec robot = RobotDesign.decode().spec(MAPPING);
+        RobotSpec robot = mechanismRig();
         try (TestSessions.Handle handle = TestSessions.open(
                 robot, TestSessions.program(), new DecodeField(), new FieldSetup(1, Alliance.BLUE), 0, 0, 0)) {
             SimulationSession session = handle.session;
@@ -150,11 +160,54 @@ class MechanismsSessionTest {
         }
     }
 
+    private static RobotSpec biobuzzTestRig(
+            String name,
+            Map<String, RobotSpec.Motor> extraMotors,
+            Map<String, RobotSpec.Servo> servos,
+            RobotSpec.Turret turret,
+            StorageSpec.Gate gate,
+            LaunchSpec.Hood hood,
+            RobotSpec.Joints joints) {
+        RobotSpec bio = RobotProfiles.biobuzz();
+        Map<String, RobotSpec.Motor> motors = new LinkedHashMap<>();
+        motors.put("up", new RobotSpec.Motor(2, 0, BARE, null, new RobotSpec.Shaft(1.0e-4 / (GEARED * GEARED), 0.05 * MotorCatalog.motor(BARE).stallTorqueNm() / MotorCatalog.motor(BARE).freeSpeedRadPerSec())));
+        motors.put("shooterLeft", new RobotSpec.Motor(2, 1, BARE, null, new RobotSpec.Shaft(2.5e-4, 5.54e-5)));
+        motors.put("shooterRight", new RobotSpec.Motor(2, 2, BARE, null, new RobotSpec.Shaft(2.5e-4, 5.54e-5)));
+        motors.putAll(extraMotors);
+
+        StorageSpec baseStorage = bio.storages().get(0);
+        StorageSpec.Turned turned = new StorageSpec.Turned(
+                baseStorage.turned().fromPoint(), turret == null ? 0.0 : turret.axisX(), turret == null ? 0.0 : turret.axisY());
+        StorageSpec storage = new StorageSpec(
+                baseStorage.name(), baseStorage.capacity(), baseStorage.path(),
+                List.of(new StorageSpec.Drive("up", 0.02 / GEARED, 1, 0.15, baseStorage.lengthMeters())),
+                turned, gate);
+
+        LaunchSpec baseLaunch = bio.launches().get(0);
+        LaunchSpec launch = new LaunchSpec(
+                baseLaunch.name(), baseLaunch.storage(),
+                List.of(Condition.atLeast("up", 20.0 * GEARED)),
+                List.of(
+                        new LaunchSpec.Wheel("shooterLeft", RobotProfiles.BIOBUZZ_FLYWHEEL_RADIUS_M, 1),
+                        new LaunchSpec.Wheel("shooterRight", RobotProfiles.BIOBUZZ_FLYWHEEL_RADIUS_M, 1)),
+                baseLaunch.efficiency(), baseLaunch.direction(), baseLaunch.dribbleSpeed(),
+                turret == null || turret.shaft() == null ? null : turret.aim(),
+                hood, baseLaunch.muzzle());
+
+        return new RobotSpec(
+                name, bio.hubs(), null, motors, servos, turret,
+                List.of(storage), List.of(), List.of(launch),
+                bio.imu(), List.of(), RobotProfiles.hornet().limelight(), joints);
+    }
+
     /** The robot of the BIOBUZZ game with the turret the fixture OpMode holds at an angle of the left stick's choosing; it has no wheels. */
     private static RobotSpec turretRobot(boolean mirrored) {
-        List<MotorMapping> motors = new ArrayList<>(MAPPING.motors().subList(5, 8));
-        motors.add(new MotorMapping("turret", Slot.TURRET, BARE, mirrored));
-        return RobotDesign.biobuzz().spec(rig("turret test rig", motors, TURRET_RATIO, RobotMapping.TurretParts.NONE));
+        return biobuzzTestRig(
+                "turret test rig",
+                Map.of("turret", new RobotSpec.Motor(2, 3, BARE, null, new RobotSpec.Shaft(1.0e-3, 5.0e-3))),
+                Map.of(),
+                new RobotSpec.Turret("turret", TURRET_RATIO, mirrored ? -1 : 1, 0.0, 0.0, false, List.of()),
+                null, null, RobotSpec.Joints.NONE);
     }
 
     /**
@@ -207,10 +260,12 @@ class MechanismsSessionTest {
 
     /** The robot of the BIOBUZZ game whose turret a continuous-rotation servo turns, 2.75 servo turns to one of the turret's. */
     private static RobotSpec servoTurretRobot(boolean mirrored) {
-        List<MotorMapping> motors = new ArrayList<>(MAPPING.motors().subList(5, 8));
-        RobotMapping.TurretParts parts = new RobotMapping.TurretParts(
-                new RobotMapping.ServoMapping("turretServo", ServoCatalog.AXON_MINI_PLUS, mirrored), List.of(), 0.089, 0, false, List.of());
-        return RobotDesign.biobuzz().spec(rig("servo turret rig", motors, SERVO_TURRET_RATIO, parts));
+        return biobuzzTestRig(
+                "servo turret rig",
+                Map.of(),
+                Map.of("turretServo", new RobotSpec.Servo(173, 0, ServoCatalog.AXON_MINI_PLUS)),
+                new RobotSpec.Turret("turretServo", SERVO_TURRET_RATIO, mirrored ? -1 : 1, 0.089, 0.0, false, List.of()),
+                null, null, RobotSpec.Joints.NONE);
     }
 
     /** Turns the turret with the left stick pushed {@code stickX} for a second, then shoots; the heading the piece leaves along and the turret's yaw, in degrees. */
@@ -262,19 +317,19 @@ class MechanismsSessionTest {
 
     /** The BIOBUZZ robot with a hood and a stopper, each on a positional servo, and no turret. */
     private static RobotSpec hoodRobot() {
-        List<MotorMapping> motors = new ArrayList<>(MAPPING.motors().subList(5, 8));
-        RobotMapping.TurretParts parts = new RobotMapping.TurretParts(
-                null, List.of(), 0, 0, false,
+        Map<String, RobotSpec.Servo> servos = new LinkedHashMap<>();
+        servos.put("hoodServo", new RobotSpec.Servo(173, 1, ServoCatalog.GOBILDA_SUPER_SPEED, true, false));
+        servos.put("stopperServo", new RobotSpec.Servo(173, 2, ServoCatalog.GOBILDA_TORQUE_5_TURN, true, false));
+        LaunchSpec.Exit exit = new LaunchSpec.Exit(RobotProfiles.BIOBUZZ_WHEEL_AXLE, RobotProfiles.BIOBUZZ_EXIT_RADIUS_M);
+        LaunchSpec.Hood hood = new LaunchSpec.Hood(
+                "hoodServo", RobotProfiles.HOOD_RATIO, RobotProfiles.HOOD_BASE_ELEVATION_RADIANS, RobotProfiles.HOOD_RANGE_RADIANS, exit);
+        StorageSpec.Gate gate = new StorageSpec.Gate(4, "stopperServo", RobotProfiles.STOPPER_OPEN_RADIANS);
+        RobotSpec.Joints joints = new RobotSpec.Joints(
+                null, 1, 1.0, "up", 1, GEARED, "shooterLeft", 1, 1.0,
                 List.of(
-                        new RobotMapping.MechanismServo(RobotMapping.ServoRole.HOOD, new RobotMapping.ServoMapping("hoodServo", ServoCatalog.GOBILDA_SUPER_SPEED, false)),
-                        new RobotMapping.MechanismServo(RobotMapping.ServoRole.STOPPER, new RobotMapping.ServoMapping("stopperServo", ServoCatalog.GOBILDA_TORQUE_5_TURN, false))));
-        return RobotDesign.biobuzz().spec(rig("hood rig", motors, 1.0, parts));
-    }
-
-    private static RobotMapping rig(String name, List<MotorMapping> motors, double turretRatio, RobotMapping.TurretParts parts) {
-        return new RobotMapping(
-                name, motors, MAPPING.massKg(), MAPPING.wheelDiameterMm(), MAPPING.driveMotor(), turretRatio, MAPPING.hubLogo(), MAPPING.hubUsb(),
-                MAPPING.camera(), parts, MAPPING.driveRatio(), MAPPING.colorSensors());
+                        new RobotSpec.ServoJoint(RobotJoint.HOOD, "hoodServo", RobotProfiles.HOOD_RATIO, RobotProfiles.HOOD_REST_RADIANS, RobotProfiles.HOOD_RANGE_RADIANS),
+                        new RobotSpec.ServoJoint(RobotJoint.STOPPER, "stopperServo", RobotProfiles.STOPPER_RATIO, 0.0)));
+        return biobuzzTestRig("hood rig", Map.of(), servos, null, gate, hood, joints);
     }
 
     private static GamepadState hoodPad(float stickX, boolean flywheels, boolean conveyor, boolean open) {
@@ -318,7 +373,7 @@ class MechanismsSessionTest {
         assertEquals(1.0, high[0]);
         assertEquals(51.0, low[1], 3.0, "the hood at its lowest, 1 degree, sends it up at 51 degrees (a little less by the time it is looked at)");
         // The hood's servo is a Super Speed of 300 degrees: position 0.25 is 75 degrees of servo, 7.4 degrees of hood over the 10.14 to 1 gears.
-        assertEquals(51.0 + 75.0 / RobotDesign.HOOD_RATIO, mid[1], 3.0, "position 0.25 raises the hood 7.4 degrees");
+        assertEquals(51.0 + 75.0 / RobotProfiles.HOOD_RATIO, mid[1], 3.0, "position 0.25 raises the hood 7.4 degrees");
         assertTrue(high[1] > 70.0 && high[1] > mid[1] + 10.0, "the servo's travel is more than the hood's: its stop holds it, 27 degrees up: " + high[1]);
     }
 

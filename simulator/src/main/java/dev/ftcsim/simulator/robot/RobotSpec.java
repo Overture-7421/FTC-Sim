@@ -14,11 +14,12 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /**
- * What the rig and the mechanisms are built from: the robot of a game with a student's mapping applied, made by
- * {@link RobotDesign#spec}. The hubs and which motor is on which port, the chassis body, the specs of the mechanisms
- * that handle game pieces, and where the sensors that depend on the robot are.
+ * What the rig and the mechanisms are built from, produced by {@link RobotProfiles}. The hubs and which motor is on
+ * which port, the chassis body, the specs of the mechanisms that handle game pieces, and where the sensors that depend
+ * on the robot are.
  *
  * @param name        the robot's name
  * @param hubs        the REV hubs, the parent first
@@ -138,6 +139,28 @@ public record RobotSpec(
     }
 
     /**
+     * Where the Limelight is on the robot, in the robot's frame: X forward, Y left, Z up, metres from the centre of its
+     * body, and angles in degrees.
+     */
+    public record CameraMount(double x, double y, double z, double yawDegrees, double pitchDegrees, double rollDegrees) {}
+
+    /**
+     * An absolute encoder on the turret, read through the OctoQuad.
+     *
+     * @param channel            the OctoQuad port, 0 to 7
+     * @param model              the id of the encoder
+     * @param turnsPerTurretTurn how many turns the encoder makes for one turn of the turret
+     * @param zeroOffsetDegrees  the encoder's angle, in degrees of its own turn, when the turret points forward
+     * @param mirrored           whether the encoder's pulse falls instead of rising as the turret turns counter-clockwise
+     */
+    public record TurretEncoder(int channel, String model, double turnsPerTurretTurn, double zeroOffsetDegrees, boolean mirrored) {
+
+        public TurretEncoder {
+            Objects.requireNonNull(model, "model");
+        }
+    }
+
+    /**
      * The robot's turret: what turns it, how, and what rides on it.
      *
      * @param shaft          the name of the motor or servo that turns it, as robot code names it
@@ -150,7 +173,7 @@ public record RobotSpec(
      */
     public record Turret(
             String shaft, double ratio, int sign, double axisX, double axisY, boolean cameraOnTurret,
-            List<RobotMapping.TurretEncoder> encoders) {
+            List<TurretEncoder> encoders) {
 
         public Turret {
             encoders = List.copyOf(encoders);
@@ -195,10 +218,10 @@ public record RobotSpec(
      * @param resolution {@code 640x480} or {@code 1280x960}
      * @param onTurret   whether the camera turns with the turret instead of staying on the chassis
      */
-    public record Limelight(RobotMapping.CameraMount mount, String fieldMap, String resolution, boolean onTurret) {
+    public record Limelight(CameraMount mount, String fieldMap, String resolution, boolean onTurret) {
 
         /** A Limelight fixed to the chassis. */
-        public Limelight(RobotMapping.CameraMount mount, String fieldMap, String resolution) {
+        public Limelight(CameraMount mount, String fieldMap, String resolution) {
             this(mount, fieldMap, resolution, false);
         }
 

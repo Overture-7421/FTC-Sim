@@ -9,11 +9,11 @@ import dev.ftcsim.field.EntityIds;
 import dev.ftcsim.field.FieldSetup;
 import dev.ftcsim.game.decode.DecodeField;
 import dev.ftcsim.importer.pack.PreparedProgram;
-import dev.ftcsim.simulator.robot.RobotDesign;
-import dev.ftcsim.simulator.robot.RobotMapping;
+import dev.ftcsim.simulator.robot.RobotProfiles;
 import dev.ftcsim.simulator.robot.RobotSpec;
 import dev.ftcsim.simulator.RobotProgram;
 import dev.ftcsim.simulator.SimulationSession;
+import java.util.Map;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.Timeout;
@@ -43,7 +43,7 @@ class HornetBringupTest {
     void everyOpModeIsInitialisedStartedAndStoppedOnTheDecodeField() throws Exception {
         PreparedProgram prepared = HornetFixture.prepared();
         RobotProgram program = HornetFixture.program(prepared);
-        RobotSpec profile = RobotDesign.decode().spec();
+        RobotSpec profile = RobotProfiles.hornet();
         DecodeField field = new DecodeField();
 
         List<OpModeDescriptor> opModes;
@@ -87,8 +87,11 @@ class HornetBringupTest {
     @Test
     void anOpModeOfHornetInitialisesOnARobotWithNothingPlacedAndReportsEveryMotorItAsksFor() throws Exception {
         RobotProgram program = HornetFixture.program(HornetFixture.prepared());
-        RobotSpec undescribed = RobotDesign.decode().spec(RobotMapping.empty("Undescribed")
-                .withColorSensors(List.of(new RobotMapping.ColorSensorMapping("upSensor", 0.0, 0.0, 0.0, 0.0))));
+        RobotSpec hornet = RobotProfiles.hornet();
+        RobotSpec undescribed = new RobotSpec(
+                "Undescribed", hornet.hubs(), null, Map.of(), Map.of(), null, List.of(), List.of(), List.of(),
+                hornet.imu(), List.of(new RobotSpec.ColorSensor("upSensor", 173, 2, 0.0, 0.0, 0.0, 0.0)),
+                hornet.limelight(), RobotSpec.Joints.NONE);
 
         try (TestSessions.Handle handle = TestSessions.open(undescribed, program, null, null, 0, 0, 0)) {
             handle.session.init("Teleop - Blue");
@@ -116,7 +119,7 @@ class HornetBringupTest {
     void theClassesOfTheSdkThatCannotBeLoadedAreOneLineInTheLogAndNotEightThousand() throws Exception {
         PreparedProgram prepared = HornetFixture.prepared();
         RobotProgram program = HornetFixture.program(prepared);
-        RobotSpec profile = RobotDesign.decode().spec();
+        RobotSpec profile = RobotProfiles.hornet();
 
         try (TestSessions.Handle handle = TestSessions.open(profile, program, null, null, 0, 0, 0)) {
             List<String> classManager;
@@ -180,7 +183,7 @@ class HornetBringupTest {
     void theSameTunerMeasuresTheSameVelocityWhateverTheSlicingOfSimulatedTime() throws Exception {
         PreparedProgram prepared = HornetFixture.prepared();
         RobotProgram program = HornetFixture.program(prepared);
-        RobotSpec profile = RobotDesign.decode().spec();
+        RobotSpec profile = RobotProfiles.hornet();
 
         String coarse = telemetryAfterStart(profile, program, SECOND / 10);
         String fine = telemetryAfterStart(profile, program, 3_300_000L);
@@ -202,7 +205,7 @@ class HornetBringupTest {
     void pedrosOwnTunersMeasureTheSimulatedDrivetrain() throws Exception {
         PreparedProgram prepared = HornetFixture.prepared();
         RobotProgram program = HornetFixture.program(prepared);
-        RobotSpec profile = RobotDesign.decode().spec();
+        RobotSpec profile = RobotProfiles.hornet();
         String[] tuners = {
             "Forward Velocity Tuner", "Lateral Velocity Tuner", "Forward Zero Power Acceleration Tuner",
             "Lateral Zero Power Acceleration Tuner"

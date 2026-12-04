@@ -29,26 +29,5 @@ public final class Protocol {
     static final int WELCOME = 0x02;
     static final int HANDSHAKE_REFUSED = 0x03;
 
-    static final int OPEN = 0x10;
-    static final int INIT = 0x11;
-    static final int START = 0x12;
-    static final int STOP = 0x13;
-    static final int SET_GAMEPAD = 0x14;
-    static final int HUMAN_ACTION = 0x15;
-    static final int SET_PAUSED = 0x16;
-    static final int SET_SPEED = 0x17;
-    static final int RESET = 0x18;
-    static final int CLOSE = 0x19;
-    static final int ARM_MATCH = 0x1A;
-    static final int START_MATCH = 0x1B;
-
-    static final int OPENED = 0x40;
-    static final int SNAPSHOT = 0x41;
-    static final int STATUS = 0x42;
-    static final int FAILED = 0x43;
-    static final int CATALOGUE = 0x44;
-    static final int COMMAND_REFUSED = 0x45;
-    static final int LOG = 0x46;
-
     private Protocol() {}
 }

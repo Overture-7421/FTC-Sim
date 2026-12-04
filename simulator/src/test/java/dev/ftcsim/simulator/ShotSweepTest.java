@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.ftcsim.contracts.field.Alliance;
-import dev.ftcsim.simulator.robot.RobotDesign;
+import dev.ftcsim.simulator.robot.RobotProfiles;
 import dev.ftcsim.simulator.robot.RobotSpec;
 import java.io.IOException;
 import java.util.ArrayList;
@@ -47,7 +47,7 @@ class ShotSweepTest {
 
     @BeforeAll
     static void sweepBothAlliances() throws IOException {
-        profile = RobotDesign.decode().spec();
+        profile = RobotProfiles.hornet();
         for (Alliance alliance : Alliance.values()) {
             List<ShotSweep.Result> results = ShotSweep.run(profile, ShotSweep.spots(profile, alliance), SPEEDS, AIMS);
             RESULTS.put(alliance, results);

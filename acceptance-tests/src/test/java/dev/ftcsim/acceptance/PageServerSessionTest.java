@@ -6,7 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
 import dev.ftcsim.simulator.SimulationSession;
-import dev.ftcsim.simulator.robot.RobotDesign;
+import dev.ftcsim.simulator.robot.RobotProfiles;
 import dev.ftcsim.simulator.robot.RobotSpec;
 import java.net.InetAddress;
 import java.net.ServerSocket;
@@ -42,7 +42,7 @@ class PageServerSessionTest {
     @Test
     void aProgramThatServesAPageOnTheDashboardPortIsReachableFromThisMachineOnTheLoopbackAddressOnly() throws Exception {
         assumeTrue(Netstat.isWindows(), "netstat -ano is the Windows one");
-        RobotSpec robot = RobotDesign.decode().spec();
+        RobotSpec robot = RobotProfiles.hornet();
         long pid = ProcessHandle.current().pid();
         List<String> before = Netstat.ownedBy(Netstat.listening(), pid);
 
@@ -69,7 +69,7 @@ class PageServerSessionTest {
 
     @Test
     void aDashboardPortThatAnotherProgramHoldsIsAProblemAndThereIsNoAddressToOpen() throws Exception {
-        RobotSpec robot = RobotDesign.decode().spec();
+        RobotSpec robot = RobotProfiles.hornet();
 
         try (ServerSocket other = new ServerSocket(PORT, 1, InetAddress.getLoopbackAddress());
                 TestSessions.Handle handle = TestSessions.open(robot, 0, 0, 0)) {

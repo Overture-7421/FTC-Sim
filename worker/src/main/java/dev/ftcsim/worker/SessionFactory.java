@@ -8,7 +8,7 @@ import dev.ftcsim.field.FieldSetup;
 import dev.ftcsim.physics.MecanumConfig;
 import dev.ftcsim.simulator.RobotProgram;
 import dev.ftcsim.simulator.SessionConfig;
-import dev.ftcsim.simulator.robot.RobotDesign;
+import dev.ftcsim.simulator.robot.RobotProfiles;
 import dev.ftcsim.simulator.robot.RobotSpec;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -67,7 +67,7 @@ final class SessionFactory {
 
     /** The robot the game of this field fixes: BIOBUZZ's on its field, Hornet's on any other. */
     RobotSpec robot(String fieldId) {
-        return RobotDesign.forField(fieldId).spec();
+        return RobotProfiles.forField(fieldId);
     }
 
     RobotProgram program(String reference) throws IOException {

@@ -49,7 +49,7 @@ The signs of the rollers are the direction that moves pieces the way the robot t
 
 ## The path of the pieces
 
-The pieces the robot carries are drawn where the simulation has them, so their path (`RobotDesign.BIOBUZZ_PATH`, the centre of a POLLEN, robot frame in metres) follows the indexer in the CAD instead of cutting through it:
+The pieces the robot carries are drawn where the simulation has them, so their path (`RobotProfiles.BIOBUZZ_PATH`, the centre of a POLLEN, robot frame in metres) follows the indexer in the CAD instead of cutting through it:
 
 | Point | Where | What is there in the CAD |
 |---|---|---|
@@ -64,7 +64,7 @@ The **stopper** (`StorageSpec.Gate`, the stopper servo) holds the pieces at poin
 
 ## Simulation estimates
 
-- **Limelight calibration.** The visualization uses the CAD camera and mount. The simulated sensor uses the estimated optical pose in `RobotDesign.BIOBUZZ_CAMERA`.
+- **Limelight calibration.** The visualization uses the CAD camera and mount. The simulated sensor uses the estimated optical pose in `RobotProfiles.BIOBUZZ_CAMERA`.
 - **The colour sensors.** The profile's `upperSensor` (0.089, 0.065, 0.060) and `lowerSensor` (0.187, 0.065, -0.112), on the left wall looking right, are placed where the first and fourth ball of the queue wait (the stopper is path point 4; the others queue 0.0711 m apart along the path), so `upperSensor` reads a ball only when one has reached the stopper and `lowerSensor` only when four are queued. Estimates: to be replaced by measured mounts ([fixed-robots](fixed-robots.md)).
 - **The colibri arms' travel and the stopper's open position.** The mates have no limits. The team's calibrated stopper is a Super Speed servo commanded 0.5 shut (150 degrees) and 1.0 open (300 degrees); the simulation releases balls at 225 degrees, halfway between them (an estimate: the code gives positions, not the gate's geometry). The colibri arms are drawn for the whole servo range.
 - **The pivot of the stopper.** Approximated by the switch's own centre.

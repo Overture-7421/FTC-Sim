@@ -12,7 +12,6 @@ import dev.ftcsim.field.EntityIds;
 import dev.ftcsim.field.FieldSetup;
 import dev.ftcsim.game.biobuzz.BiobuzzField;
 import dev.ftcsim.importer.pack.PreparedProgram;
-import dev.ftcsim.simulator.robot.RobotDesign;
 import dev.ftcsim.simulator.robot.RobotProfiles;
 import dev.ftcsim.simulator.robot.RobotSpec;
 import dev.ftcsim.simulator.RobotProgram;
@@ -47,7 +46,7 @@ class HornetBiobuzzTest {
     void everyOpModeIsInitialisedStartedAndStoppedOnTheBiobuzzField() throws Exception {
         PreparedProgram prepared = HornetFixture.prepared();
         RobotProgram program = HornetFixture.program(prepared);
-        RobotSpec profile = RobotDesign.biobuzz().spec(RobotProfiles.hornet());
+        RobotSpec profile = RobotProfiles.hornet();
         BiobuzzField field = new BiobuzzField();
 
         List<OpModeDescriptor> opModes;
