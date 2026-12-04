@@ -19,18 +19,13 @@ import dev.ftcsim.hardware.lynx.Datagram;
 import dev.ftcsim.hardware.lynx.DekaCommand;
 import dev.ftcsim.hardware.lynx.MalformedFrameException;
 import dev.ftcsim.simulator.robot.MotorCatalog;
-import dev.ftcsim.simulator.robot.RobotDesign;
-import dev.ftcsim.simulator.robot.RobotMapping;
-import dev.ftcsim.simulator.robot.RobotMapping.CameraMount;
-import dev.ftcsim.simulator.robot.RobotMapping.ColorSensorMapping;
-import dev.ftcsim.simulator.robot.RobotMapping.MotorMapping;
-import dev.ftcsim.simulator.robot.RobotMapping.Slot;
 import dev.ftcsim.simulator.robot.RobotProfiles;
 import dev.ftcsim.simulator.robot.RobotSpec;
 import dev.ftcsim.simulator.robot.ServoCatalog;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -48,9 +43,16 @@ class RobotRigTest {
 
     private final AtomicLong clock = new AtomicLong();
 
-    private RobotRig rig(RobotMapping mapping, long seed) {
+    private static RobotSpec bareSpec(String name) {
+        RobotSpec hornet = RobotProfiles.hornet();
+        return new RobotSpec(
+                name, hornet.hubs(), null, Map.of(), Map.of(), null, List.of(), List.of(), List.of(),
+                hornet.imu(), List.of(), hornet.limelight(), RobotSpec.Joints.NONE);
+    }
+
+    private RobotRig rig(RobotSpec spec, long seed) {
         return RobotRig.build(
-                RobotDesign.decode().spec(mapping), null, 1, 0, 0, 0, clock::get, (origin, direction, maxMeters) -> null,
+                spec, null, 1, 0, 0, 0, clock::get, (origin, direction, maxMeters) -> null,
                 new RobotRig.Vision(List.of(TAG), id -> {
                     throw new IllegalArgumentException("no bodies");
                 }, seed));
@@ -63,18 +65,18 @@ class RobotRigTest {
     }
 
     private RobotRig rigOf(RobotSpec spec) {
-        return RobotRig.build(
-                spec, null, 1, 0, 0, 0, clock::get, (origin, direction, maxMeters) -> null,
-                new RobotRig.Vision(List.of(TAG), id -> {
-                    throw new IllegalArgumentException("no bodies");
-                }, 1));
+        return rig(spec, 1);
     }
 
     private RobotRig rig() {
-        RobotMapping mapping = RobotMapping.empty("sensors")
-                .withMotors(List.of(new MotorMapping("slide", Slot.CONVEYOR, MotorCatalog.GOBILDA_BARE, false)))
-                .withColorSensors(List.of(new ColorSensorMapping("upSensor", 0.0, 0.0, 0.2, 0.0)));
-        return rig(mapping, 1);
+        RobotSpec base = bareSpec("sensors");
+        RobotSpec spec = new RobotSpec(
+                base.name(), base.hubs(), null,
+                Map.of("slide", new RobotSpec.Motor(EXPANSION_HUB, 0, MotorCatalog.GOBILDA_BARE, null, new RobotSpec.Shaft(1.0e-4, 5.0e-3))),
+                Map.of(), null, List.of(), List.of(), List.of(), base.imu(),
+                List.of(new RobotSpec.ColorSensor("upSensor", CONTROL_HUB, 2, 0.0, 0.0, 0.2, 0.0)),
+                base.limelight(), RobotSpec.Joints.NONE);
+        return rig(spec, 1);
     }
 
     private void runFor(RobotRig rig, long nanos) {
@@ -129,15 +131,14 @@ class RobotRigTest {
 
     @Test
     void aTurretServoTurnsTheTurretWhileTheHubSendsItAPulseAndStopsWhenTheOutputIsSwitchedOff() {
-        RobotMapping base = RobotMapping.empty("servo");
-        RobotMapping mapping = new RobotMapping(
-                base.name(), base.motors(), base.massKg(), base.wheelDiameterMm(), base.driveMotor(), 2.75, base.hubLogo(), base.hubUsb(),
-                base.camera(),
-                new RobotMapping.TurretParts(
-                        new RobotMapping.ServoMapping("turretServo", ServoCatalog.AXON_MINI_PLUS, false), List.of(), 0, 0, false, List.of()),
-                base.driveRatio(), base.colorSensors());
+        RobotSpec base = bareSpec("servo");
+        RobotSpec spec = new RobotSpec(
+                base.name(), base.hubs(), null, Map.of(),
+                Map.of("turretServo", new RobotSpec.Servo(CONTROL_HUB, 0, ServoCatalog.AXON_MINI_PLUS)),
+                new RobotSpec.Turret("turretServo", 2.75, 1, 0, 0, false, List.of()),
+                List.of(), List.of(), List.of(), base.imu(), List.of(), base.limelight(), RobotSpec.Joints.NONE);
         RobotRig rig = RobotRig.build(
-                RobotDesign.biobuzz().spec(mapping), null, 1, 0, 0, 0, clock::get, (origin, direction, maxMeters) -> null, RobotRig.Vision.NONE);
+                spec, null, 1, 0, 0, 0, clock::get, (origin, direction, maxMeters) -> null, RobotRig.Vision.NONE);
         assertEquals(new HardwareDirectory.ServoWiring(CONTROL_HUB, 0, true), rig.wiring().servo("turretServo"));
         assertEquals(0.0, rig.turretYawRadians());
 
@@ -159,7 +160,10 @@ class RobotRigTest {
 
     @Test
     void theJoinedColibriArmsShareOneAngleWhenTheirServoCommandsDiffer() {
-        RobotRig rig = rigOf(RobotDesign.biobuzz().spec(RobotProfiles.biobuzz().withMotors(List.of())));
+        RobotSpec bio = RobotProfiles.biobuzz();
+        RobotRig rig = rigOf(new RobotSpec(
+                bio.name(), bio.hubs(), null, Map.of(), bio.servos(), bio.turret(), List.of(), List.of(), List.of(),
+                bio.imu(), bio.colorSensors(), bio.limelight(), bio.joints()));
         int left = rig.wiring().servo("colibriLeft").port();
         int right = rig.wiring().servo("colibriRight").port();
         send(rig, CONTROL_HUB, DekaCommand.SET_SERVO_CONFIGURATION, left, 0x20, 0x4E);
@@ -196,7 +200,7 @@ class RobotRigTest {
 
     @Test
     void everyDeclaredColourSensorIsAttachedOnItsOwnHubAndBusAndARobotWithoutOneHasNone() {
-        RobotSpec design = RobotDesign.decode().spec(RobotMapping.empty("sensors"));
+        RobotSpec design = bareSpec("sensors");
         RobotRig two = rigOf(withColorSensors(design, List.of(
                 new RobotSpec.ColorSensor("upSensor", CONTROL_HUB, 2, 0.0, 0.0, 0.2, 0.0),
                 new RobotSpec.ColorSensor("intakeSensor", EXPANSION_HUB, 0, 0.0, 0.0, 0.2, 0.0))));
@@ -230,11 +234,12 @@ class RobotRigTest {
 
     @Test
     void aLimelightMountedTurnedAwayFromTheTagDoesNotSeeIt() {
-        RobotMapping base = RobotMapping.empty("turned");
-        RobotMapping turned = new RobotMapping(
-                base.name(), base.motors(), base.massKg(), base.wheelDiameterMm(), base.driveMotor(), base.turretRatio(),
-                base.hubLogo(), base.hubUsb(), new CameraMount(0.16, 0.0, 0.25, 90.0, 20.0, 0.0), base.turretParts(), base.driveRatio(),
-                base.colorSensors());
+        RobotSpec base = bareSpec("turned");
+        RobotSpec turned = new RobotSpec(
+                base.name(), base.hubs(), null, Map.of(), Map.of(), null, List.of(), List.of(), List.of(),
+                base.imu(), List.of(),
+                new RobotSpec.Limelight(new RobotSpec.CameraMount(0.16, 0.0, 0.25, 90.0, 20.0, 0.0), "field", "1280x960"),
+                RobotSpec.Joints.NONE);
         RobotRig rig = rig(turned, 1);
         rig.environment().cameras().connect("limelight");
 
@@ -249,7 +254,7 @@ class RobotRigTest {
         long[] seeds = {7, 7, 8};
         for (int i = 0; i < seeds.length; i++) {
             clock.set(0);
-            RobotRig rig = rig(RobotMapping.empty("noise"), seeds[i]);
+            RobotRig rig = rig(bareSpec("noise"), seeds[i]);
             rig.environment().cameras().connect("limelight");
             runFor(rig, 300_000_000L);
             replies[i] = results(rig, "limelight", clock.get());

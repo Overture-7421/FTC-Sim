@@ -9,7 +9,7 @@ import java.util.function.Consumer;
 /**
  * Everything that makes one simulated run what it is, apart from what happens during it.
  *
- * @param robot           the robot's hardware, from {@link dev.ftcsim.simulator.robot.RobotDesign#spec}
+ * @param robot           the robot's hardware, from {@link dev.ftcsim.simulator.robot.RobotProfiles}
  * @param program         the robot code
  * @param storageRoot     where the simulated robot controller keeps its external storage
  * @param nativeDirectory where the physics engine's native library is unpacked

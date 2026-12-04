@@ -1,8 +1,8 @@
 # How the built-in Hornet robot was fitted
 
-This page lists the fitted drivetrain and shooter numbers of the fixed DECODE robot (`RobotDesign`, [fixed-robots.md](fixed-robots.md)), how each was obtained and how sure they are; read it before changing one.
+This page lists the fitted drivetrain and shooter numbers of the fixed DECODE robot (`RobotProfiles`, [fixed-robots.md](fixed-robots.md)), how each was obtained and how sure they are; read it before changing one.
 
-`RobotDesignTest` spells out every constant, so a change to a fitted number fails a test and is made on purpose. The drivetrain is calibrated against the four constants Hornet's team measured with Pedro Pathing's tuners (`pedroPathing/Constants.java`), because Pedro predicts its braking distance from them and a robot that coasts or tops out differently makes autos overshoot.
+`RobotProfilesTest` spells out every constant, so a change to a fitted number fails a test and is made on purpose. The drivetrain is calibrated against the four constants Hornet's team measured with Pedro Pathing's tuners (`pedroPathing/Constants.java`), because Pedro predicts its braking distance from them and a robot that coasts or tops out differently makes autos overshoot.
 
 ## Drivetrain result
 

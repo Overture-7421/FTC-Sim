@@ -4,13 +4,35 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.ftcsim.contracts.hooks.ReflectHooks;
 import dev.ftcsim.runtime.fixture.ReflectProbe;
 import java.io.IOException;
+import java.lang.invoke.MethodHandles;
+import java.lang.invoke.MethodType;
+import java.lang.reflect.Method;
+import java.lang.reflect.Modifier;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
 /** Robot-world reflection matches Android ART for static-final writes and public methods on non-public classes. */
 class ReflectRewriteTest {
+
+    @Test
+    void everyRuleCallsAHookAndJdkMemberThatExist() throws ReflectiveOperationException {
+        ClassLoader loader = ReflectRewriteTest.class.getClassLoader();
+        for (RewriteRule rule : ReflectRules.all()) {
+            MethodHandles.publicLookup()
+                    .findStatic(
+                            ReflectHooks.class,
+                            rule.hookName(),
+                            MethodType.fromMethodDescriptorString(rule.hookDescriptor(), loader));
+            Class<?> owner = Class.forName(rule.owner().replace('/', '.'));
+            MethodType type = MethodType.fromMethodDescriptorString(rule.descriptor(), loader);
+            Method method = owner.getMethod(rule.name(), type.parameterArray());
+            assertEquals(type.returnType(), method.getReturnType(), rule.key());
+            assertFalse(Modifier.isStatic(method.getModifiers()), rule.key() + " should be an instance method");
+        }
+    }
 
     @Test
     void fieldSettersAndMethodInvokeAreRedirectedToReflectHooks() throws IOException {

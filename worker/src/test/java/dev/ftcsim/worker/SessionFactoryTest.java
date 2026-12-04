@@ -23,10 +23,7 @@ import dev.ftcsim.physics.PhysicsWorld;
 import dev.ftcsim.physics.PieceSpec;
 import dev.ftcsim.simulator.SessionConfig;
 import dev.ftcsim.simulator.robot.MotorCatalog;
-import dev.ftcsim.simulator.robot.RobotDesign;
-import dev.ftcsim.simulator.robot.RobotMapping;
-import dev.ftcsim.simulator.robot.RobotMapping.MotorMapping;
-import dev.ftcsim.simulator.robot.RobotMapping.Slot;
+import dev.ftcsim.simulator.robot.RobotProfiles;
 import dev.ftcsim.simulator.robot.RobotSpec;
 import java.io.IOException;
 import java.nio.file.Files;
@@ -80,7 +77,7 @@ class SessionFactoryTest {
 
         SessionConfig config = factory(new FieldRegistry()).config(request(program().toString(), "none"), storage);
 
-        assertEquals(RobotDesign.decode().spec(), config.robot());
+        assertEquals(RobotProfiles.hornet(), config.robot());
         assertEquals(List.of(folder.resolve("classes")), config.program().robotClasspath());
         assertNull(config.field());
         assertEquals(new FieldSetup(99L, Alliance.BLUE), config.fieldSetup());
@@ -146,9 +143,11 @@ class SessionFactoryTest {
 
     @Test
     void theRobotIsDescribedByItsMotorsInTheOrderOfTheProfileAndItsBody() {
-        RobotSpec driving = RobotDesign.decode().spec();
-        RobotSpec arm = RobotDesign.decode().spec(
-                RobotMapping.empty("Arm only").withMotors(List.of(new MotorMapping("arm", Slot.SHOOTER, MotorCatalog.GOBILDA_BARE, false))));
+        RobotSpec driving = RobotProfiles.hornet();
+        RobotSpec arm = new RobotSpec(
+                "Arm only", driving.hubs(), null,
+                Map.of("arm", new RobotSpec.Motor(2, 0, MotorCatalog.GOBILDA_BARE, null, new RobotSpec.Shaft(2.5e-4, 8.0e-5))),
+                Map.of(), null, List.of(), List.of(), List.of(), driving.imu(), List.of(), driving.limelight(), RobotSpec.Joints.NONE);
 
         RobotInfo info = SessionFactory.robotInfo(driving);
 
@@ -164,6 +163,6 @@ class SessionFactoryTest {
         assertEquals(0, SessionFactory.robotInfo(arm).lengthM(), "a robot that does not drive has no body to draw");
         assertEquals(
                 List.of("turret", "hood", "brake", "colibriLeft", "colibriRight"),
-                SessionFactory.robotInfo(RobotDesign.biobuzz().spec()).servos());
+                SessionFactory.robotInfo(RobotProfiles.biobuzz()).servos());
     }
 }

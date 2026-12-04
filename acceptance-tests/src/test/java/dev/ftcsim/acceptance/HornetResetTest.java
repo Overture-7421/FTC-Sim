@@ -10,7 +10,7 @@ import dev.ftcsim.contracts.snapshot.BodyState;
 import dev.ftcsim.field.EntityIds;
 import dev.ftcsim.field.FieldSetup;
 import dev.ftcsim.game.decode.DecodeField;
-import dev.ftcsim.simulator.robot.RobotDesign;
+import dev.ftcsim.simulator.robot.RobotProfiles;
 import dev.ftcsim.simulator.robot.RobotSpec;
 import dev.ftcsim.simulator.RobotProgram;
 import dev.ftcsim.simulator.SimulationSession;
@@ -41,7 +41,7 @@ class HornetResetTest {
     @Test
     void theRobotProgramStopsTheRobotAndThePiecesGoBackAndTheProgramRunsAgainWithoutBeingLoadedAgain() throws Exception {
         RobotProgram program = HornetFixture.program(HornetFixture.prepared());
-        RobotSpec profile = RobotDesign.decode().spec();
+        RobotSpec profile = RobotProfiles.hornet();
         DecodeField field = new DecodeField();
 
         try (TestSessions.Handle handle = TestSessions.open(

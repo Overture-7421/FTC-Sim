@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import dev.ftcsim.simulator.robot.RobotDesign;
+import dev.ftcsim.simulator.robot.RobotProfiles;
 import dev.ftcsim.simulator.robot.RobotSpec;
 import dev.ftcsim.simulator.SimulationSession;
 import java.io.IOException;
@@ -28,7 +28,7 @@ class SessionCloseThreadsTest {
 
     @Test
     void closingASessionEndsTheThreadsALibraryStartedAndReportsTheOneThatWillNotEnd() throws IOException, InterruptedException {
-        RobotSpec hornet = RobotDesign.decode().spec();
+        RobotSpec hornet = RobotProfiles.hornet();
         SimulationSession session;
         try (TestSessions.Handle handle = TestSessions.open(hornet, 0, 0, 0)) {
             session = handle.session;

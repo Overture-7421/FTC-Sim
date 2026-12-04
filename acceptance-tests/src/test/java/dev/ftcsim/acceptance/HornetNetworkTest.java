@@ -10,7 +10,7 @@ import dev.ftcsim.contracts.hooks.NetworkRequest;
 import dev.ftcsim.importer.pack.PreparedProgram;
 import dev.ftcsim.simulator.RobotProgram;
 import dev.ftcsim.simulator.SimulationSession;
-import dev.ftcsim.simulator.robot.RobotDesign;
+import dev.ftcsim.simulator.robot.RobotProfiles;
 import dev.ftcsim.simulator.robot.RobotSpec;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -90,7 +90,7 @@ class HornetNetworkTest {
         assumeTrue(Netstat.isWindows(), "netstat -ano is the Windows one");
         PreparedProgram prepared = HornetFixture.prepared();
         RobotProgram program = HornetFixture.program(prepared);
-        RobotSpec profile = RobotDesign.decode().spec();
+        RobotSpec profile = RobotProfiles.hornet();
         long pid = ProcessHandle.current().pid();
 
         List<String> before = Netstat.ownedBy(Netstat.listening(), pid);

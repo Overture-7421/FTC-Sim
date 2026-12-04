@@ -71,9 +71,9 @@ The dependency rules are code: the `moduleRules` block of the root `build.gradle
 | `sim-hardware` | contracts | Hub firmware (`LynxBus`, `LynxHub`), I2C peripherals, sensor models (`DeviceModels`), camera (`CameraModels`), `WiringTable` |
 | `sim-physics` | contracts | Jolt via jolt-jni: `PhysicsWorld`, `MecanumChassis`, pieces, pivots (`PivotSpec`), native DLL (`NativeLibrary`) |
 | `games` | contracts, physics | Field framework (`dev.ftcsim.field`: `Field`, `FieldRun`, `EntityIds`; nothing game-specific) and the two fields in separate packages that do not refer to each other (`GamePackagesTest`): `DecodeField`, `BiobuzzField` |
-| `simulator` | contracts, core, physics, hardware, games, robot-runtime, platform | A session: `SimulationSession`, `RobotRig`, `RobotWorldLauncher`, the built-in robots (`RobotProfiles`, `RobotMapping`, `RobotDesign`, `RobotSpec`), `RealtimeRunner`, the mechanisms (`dev.ftcsim.mechanisms`) |
+| `simulator` | contracts, core, physics, hardware, games, robot-runtime, platform | A session: `SimulationSession`, `RobotRig`, `RobotWorldLauncher`, the built-in robots (`RobotProfiles`, `RobotSpec`), `RealtimeRunner`, the mechanisms (`dev.ftcsim.mechanisms`) |
 | `sim-link` | contracts | The UI's side of the process boundary and the wire format: `RemoteSimulatorLink`, `WorkerLauncher`, package `link.wire` |
-| `worker` | contracts, link, simulator, games, project-import | The process that runs a session and serves the link: `WorkerMain`, `WorkerServer`, `SessionFactory` |
+| `worker` | contracts, link, simulator, games, project-import | The process that runs a session and serves the link: `WorkerMain`, `WorkerRuntime`, `WorkerServer`, `SessionFactory` |
 | `project-import` | contracts | Turns an unmodified team project into a prepared program: `ProjectImporter` |
 | `desktop-ui` | contracts, platform | Material 3 window, 3D viewport, input: `AppHost`, `ProjectRunner`, Compose screens, `ui.render` |
 | `app` | contracts, link, desktop-ui, project-import (and the worker's and robot world's jars as files) | Composition root: `Main`, `RealHost`, `ImporterPreparer`, `AppFolders`, `SelfTest`; `FTC-Sim.cmd` and the jlink runtime |
@@ -108,7 +108,7 @@ The dependency rules are code: the `moduleRules` block of the root `build.gradle
 ## Glossary
 
 - **Catalogue:** what a `SessionRequest` may name (fields, start poses, human actions).
-- **Profile / design:** a profile (`RobotMapping`, held by `RobotProfiles`) is the data of one of the two built-in robots, Hornet's and BIOBUZZ's; the design (`RobotDesign`) turns it into the `RobotSpec` the simulator builds from ([../robots/fixed-robots.md](../robots/fixed-robots.md)).
+- **Profile:** one of the two built-in robots, Hornet's and BIOBUZZ's, built directly into a `RobotSpec` by `RobotProfiles` ([../robots/fixed-robots.md](../robots/fixed-robots.md)).
 - **Piece:** a game element (ARTIFACT, POLLEN, NECTAR) with exactly one owner: free body, carried by a storage, or in a reserve.
 - **Problem:** a condition the session reports (a robot thread that would not end, a declined network request, a runaway thread).
 - **RHSP:** the REV Hub Serial Protocol the SDK speaks to its hubs.

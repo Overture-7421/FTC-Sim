@@ -30,7 +30,7 @@ Hand-written, big-endian, no serialisation framework, deterministic (floats and 
   completed frame. Field parts carry opacity after their RGB colour (it affects drawing,
   not sensors) and a shape may be a wedge, a triangular prism for gables. The version changes whenever a message gains, loses or reorders a field. The format and the version list are
   in the package description of `dev.ftcsim.link.wire`.
-- The request names no robot: the worker builds it from the field, `RobotDesign.forField(request.field()).spec()`, which uses the built-in `RobotProfiles` (Hornet's on every field but BIOBUZZ's).
+- The request names no robot: the worker builds it from the field, `RobotProfiles.forField(request.field())` (Hornet's on every field but BIOBUZZ's).
 - The worker tees `System.out`, `System.err` (`LineCapture`) and the SDK's log calls into a `WorkerLog` sink that sends them in order as `Log` events (a `Log` is never dropped for a newer one); the window shows them as its console. The worker does not log what it sends, so a failing connection cannot feed itself.
 
 ## Threads and what the UI can rely on

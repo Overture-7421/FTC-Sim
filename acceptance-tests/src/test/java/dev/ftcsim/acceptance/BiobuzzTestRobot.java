@@ -1,6 +1,6 @@
 package dev.ftcsim.acceptance;
 
-import dev.ftcsim.simulator.robot.RobotDesign;
+import dev.ftcsim.simulator.robot.RobotProfiles;
 import dev.ftcsim.simulator.robot.RobotSpec;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -13,7 +13,7 @@ final class BiobuzzTestRobot {
 
     /** The BIOBUZZ robot of the simulator: its built-in profile. */
     static RobotSpec spec() {
-        return RobotDesign.biobuzz().spec();
+        return RobotProfiles.biobuzz();
     }
 
     /** The number after {@code key=} in a telemetry line. */
