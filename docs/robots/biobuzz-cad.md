@@ -44,7 +44,7 @@ The signs of the rollers are the direction that moves pieces the way the robot t
 
 - **Odometry pods.** The forward-measuring pod's wheel rolls along the CAD's Y at x -0.0704, y 0.1997, so it sits 70.4 mm to the right of the centre of the wheels; the strafe pod's wheel rolls along X at x -0.1136, y -0.0204, 58.9 mm ahead of it. The Pinpoint takes `setOffsets(-2.772, 2.319, INCH)`, which the stub uses. The Pinpoint model is ideal and ignores offsets, so they only matter on the real robot.
 - **Turret axis.** (0, -0.0505) in the CAD, which is x 0.089 ahead of the wheels' centre.
-- **Gear ratios.** The 2.75:1 turret, the encoders' 5.5 and 44/7, and the ratios in the table above (including the 28:14 spur stage ahead of the 365:72 hood arc), all from the CAD and the team's table.
+- **Gear ratios.** The 1.53:1 turret (two 6 V Axon Mini Mk2 servos), the encoders' 5.5 and 44/7, and the ratios in the table above (including the 28:14 spur stage ahead of the 365:72 hood arc), all from the CAD and the team's table.
 - **Hood limits.** 1 to 25 degrees in the revolute mate; the simulator stops the hood 27 degrees above rest (launch elevation 51 to 78 degrees), fitted to the competition `LaunchConstants` table.
 
 ## The path of the pieces

@@ -181,10 +181,11 @@ public final class RobotProfiles {
 
     /**
      * BIOBUZZ's robot: SWYFT Spike drive motors at 12.7:1 on 112 mm wheels, Yellow Jackets 2.5:1 to the intake and the
-     * indexer and 43:30 to the flywheels, an Axon Mini+ turning the turret 2.75 turns to its one, two through-bore
-     * encoders on the turret, a Super Speed hood and stopper, and colibri arms on 300-degree Torque servos (left
-     * mirrored so closed 0.05 stows up and open 0.49 lowers to the FLOWER). The sensors sit where the first and fourth
-     * ball of the queue wait, on the left wall looking right.
+     * indexer and 43:30 to the flywheels, two 6 V Axon Mini Mk2 servos ({@code turretLeft} and {@code turretRight})
+     * turning the turret 1.53 turns to its one, two through-bore encoders on the turret, a Super Speed hood and
+     * stopper, and colibri arms on 300-degree Torque servos (left mirrored so closed 0.05 stows up and open 0.49 lowers
+     * to the FLOWER). The sensors sit where the first and fourth ball of the queue wait, on the left wall looking
+     * right.
      */
     public static RobotSpec biobuzz() {
         double intakeRatio = 2.5;
@@ -203,14 +204,15 @@ public final class RobotProfiles {
         motors.put("shooterRight", shaft(3, YELLOW_JACKET, 2.5e-4, 5.54e-5));
 
         Map<String, Servo> servos = new LinkedHashMap<>();
-        servos.put("turret", new Servo(CONTROL_HUB, 0, ServoCatalog.AXON_MINI_PLUS));
+        servos.put("turretLeft", new Servo(CONTROL_HUB, 0, ServoCatalog.AXON_MINI_MK2_6V));
+        servos.put("turretRight", new Servo(CONTROL_HUB, 5, ServoCatalog.AXON_MINI_MK2_6V));
         servos.put("hood", new Servo(CONTROL_HUB, 1, ServoCatalog.GOBILDA_SUPER_SPEED, true, false));
         servos.put("brake", new Servo(CONTROL_HUB, 2, ServoCatalog.GOBILDA_SUPER_SPEED, true, false));
         servos.put("colibriLeft", new Servo(CONTROL_HUB, 3, ServoCatalog.GOBILDA_TORQUE, true, true));
         servos.put("colibriRight", new Servo(CONTROL_HUB, 4, ServoCatalog.GOBILDA_TORQUE, true, false));
 
         Turret turret = new Turret(
-                "turret", 2.75, 1, turretAxisX, 0.0, true,
+                List.of("turretLeft", "turretRight"), 1.53, 1, turretAxisX, 0.0, true,
                 List.of(
                         new TurretEncoder(5, ThroughBoreEncoder.V1, 5.5, 0.0, true),
                         new TurretEncoder(4, ThroughBoreEncoder.V1, 44.0 / 7.0, 0.45605 * 360.0, true)));

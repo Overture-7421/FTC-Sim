@@ -35,7 +35,7 @@ class MechanismsTest {
 
         @Override
         public boolean hasShaft(String motor) {
-            return List.of("intake", "up", "shooterLeft", "shooterRight", "turret").contains(motor);
+            return List.of("intake", "up", "shooterLeft", "shooterRight", "turret", "turretLeft", "turretRight").contains(motor);
         }
 
         @Override
@@ -313,7 +313,34 @@ class MechanismsTest {
     void aTurretThatNamesAMotorTheRobotLacksIsRefused() {
         assertThrows(IllegalArgumentException.class, () -> new Mechanisms(
                 List.of(magazine()), List.of(), List.of(withTurret(new LaunchSpec.Turret("ghost", 1.0, 1))), plants, Map.of()));
+        assertThrows(IllegalArgumentException.class, () -> new Mechanisms(
+                List.of(magazine()), List.of(), List.of(withTurret(new LaunchSpec.Turret(List.of("turretLeft", "ghost"), 1.0, 1))), plants, Map.of()));
+        assertThrows(IllegalArgumentException.class, () -> new LaunchSpec.Turret(List.of(), 1.0, 1));
         assertThrows(IllegalArgumentException.class, () -> new LaunchSpec.Turret("turret", 0.0, 1));
+    }
+
+    @Test
+    void aDualActuatorTurretAveragesBothShaftAngles() {
+        LaunchSpec.Turret dual = new LaunchSpec.Turret(List.of("turretLeft", "turretRight"), 2.0, 1);
+        plants.angles.put("turretLeft", 2.0 * Math.PI);
+        plants.angles.put("turretRight", 0.0);
+        // Average of 2*pi and 0 is pi; divided by ratio 2.0 is +pi/2 (90 degrees left of the launcher's -X direction -> -Y).
+        assertEquals(Math.PI / 2, dual.yawRadians(plants), 1e-12);
+
+        mechanisms = new Mechanisms(
+                List.of(magazine()), List.of(intakeZone()), List.of(withTurret(dual)), plants, Map.of(PIECE_KIND, PIECE));
+        plants.speeds.put("intake", 40.0);
+        plants.speeds.put("up", STAGING);
+        drop(3500, 0.30, 0.0);
+        step(600);
+        plants.speeds.put("shooterLeft", 100.0);
+        plants.speeds.put("shooterRight", -100.0);
+        plants.speeds.put("up", FEEDING);
+        world.step();
+        mechanisms.step(DT, robot, world.snapshot(), world);
+        BodyPose launched = world.bodyPose(3500);
+        assertEquals(0.0, launched.vx(), 0.1, "90 degrees left of -X points along -Y");
+        assertEquals(-0.6 * 4.0, launched.vy(), 0.1);
     }
 
     private static LaunchSpec withTurret(LaunchSpec.Turret turret) {

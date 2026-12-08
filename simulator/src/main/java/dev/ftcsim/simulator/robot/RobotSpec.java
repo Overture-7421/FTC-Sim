@@ -163,8 +163,8 @@ public record RobotSpec(
     /**
      * The robot's turret: what turns it, how, and what rides on it.
      *
-     * @param shaft          the name of the motor or servo that turns it, as robot code names it
-     * @param ratio          turns of that shaft for one turn of the turret
+     * @param shafts         the names of the motor(s) or servo(s) that turn it, as robot code names them
+     * @param ratio          turns of each shaft for one turn of the turret
      * @param sign           +1 when the shaft turning forward turns the turret to the left (counter-clockwise seen from above)
      * @param axisX          where the turret turns about, metres ahead of the chassis centre
      * @param axisY          and metres to the left of it
@@ -172,16 +172,24 @@ public record RobotSpec(
      * @param encoders       the absolute encoders on the turret, with their models spelled out
      */
     public record Turret(
-            String shaft, double ratio, int sign, double axisX, double axisY, boolean cameraOnTurret,
+            List<String> shafts, double ratio, int sign, double axisX, double axisY, boolean cameraOnTurret,
             List<TurretEncoder> encoders) {
 
         public Turret {
+            shafts = shafts == null ? List.of() : List.copyOf(shafts);
             encoders = List.copyOf(encoders);
+        }
+
+        /** A turret turned by a single motor or servo, or none if {@code shaft} is null. */
+        public Turret(
+                String shaft, double ratio, int sign, double axisX, double axisY, boolean cameraOnTurret,
+                List<TurretEncoder> encoders) {
+            this(shaft == null ? List.of() : List.of(shaft), ratio, sign, axisX, axisY, cameraOnTurret, encoders);
         }
 
         /** What turns the launcher, as the mechanisms know it. */
         public LaunchSpec.Turret aim() {
-            return new LaunchSpec.Turret(shaft, ratio, sign);
+            return new LaunchSpec.Turret(shafts, ratio, sign);
         }
 
         /** The turret's yaw, counter-clockwise from facing forward, when its shaft has turned {@code shaftAngleRad}. */

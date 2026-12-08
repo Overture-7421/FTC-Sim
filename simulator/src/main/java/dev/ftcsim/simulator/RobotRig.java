@@ -219,7 +219,7 @@ public final class RobotRig {
                 Collections.unmodifiableMap(shafts), Collections.unmodifiableMap(servoPlants), Collections.unmodifiableMap(wheels));
     }
 
-    /** The turret as devices see it: how far the shaft that turns it has turned, and the axis it turns about. */
+    /** The turret as devices see it: how far the shaft(s) that turn it have turned, and the axis it turns about. */
     private static TurretView turretView(RobotSpec spec, Map<String, ShaftPlant> shafts, Map<String, ServoPlant> servoPlants) {
         RobotSpec.Turret turret = spec.turret();
         if (turret == null) {
@@ -228,22 +228,44 @@ public final class RobotRig {
         return new TurretView() {
             @Override
             public double yawRadians() {
-                ShaftPlant shaft = turret.shaft() == null ? null : shafts.get(turret.shaft());
-                if (shaft != null) {
-                    return turret.yawRadians(shaft.angleRadians());
+                List<String> names = turret.shafts();
+                if (names.isEmpty()) {
+                    return 0.0;
                 }
-                ServoPlant servo = turret.shaft() == null ? null : servoPlants.get(turret.shaft());
-                return servo == null ? 0.0 : turret.yawRadians(servo.angleRadians());
+                double sum = 0.0;
+                for (String name : names) {
+                    ShaftPlant shaft = shafts.get(name);
+                    if (shaft != null) {
+                        sum += shaft.angleRadians();
+                    } else {
+                        ServoPlant servo = servoPlants.get(name);
+                        if (servo != null) {
+                            sum += servo.angleRadians();
+                        }
+                    }
+                }
+                return turret.yawRadians(sum / names.size());
             }
 
             @Override
             public double yawRateRadPerSec() {
-                ShaftPlant shaft = turret.shaft() == null ? null : shafts.get(turret.shaft());
-                if (shaft != null) {
-                    return turret.yawRadians(shaft.speedRadPerSec());
+                List<String> names = turret.shafts();
+                if (names.isEmpty()) {
+                    return 0.0;
                 }
-                ServoPlant servo = turret.shaft() == null ? null : servoPlants.get(turret.shaft());
-                return servo == null ? 0.0 : turret.yawRadians(servo.speedRadPerSec());
+                double sum = 0.0;
+                for (String name : names) {
+                    ShaftPlant shaft = shafts.get(name);
+                    if (shaft != null) {
+                        sum += shaft.speedRadPerSec();
+                    } else {
+                        ServoPlant servo = servoPlants.get(name);
+                        if (servo != null) {
+                            sum += servo.speedRadPerSec();
+                        }
+                    }
+                }
+                return turret.yawRadians(sum / names.size());
             }
 
             @Override
@@ -448,10 +470,10 @@ public final class RobotRig {
      */
     public double turretYawRadians() {
         RobotSpec.Turret turret = spec.turret();
-        if (turret == null || turret.shaft() == null) {
+        if (turret == null || turret.shafts().isEmpty()) {
             return 0.0;
         }
-        return turret.yawRadians(plantView().shaftAngleRad(turret.shaft()));
+        return turret.aim().yawRadians(plantView());
     }
 
     /**

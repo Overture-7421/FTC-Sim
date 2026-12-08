@@ -15,6 +15,8 @@ import java.util.TreeMap;
 public final class ServoCatalog {
 
     public static final String AXON_MINI_PLUS = "axon-mini-plus";
+    /** The Axon Mini Mk2 servo powered at 6.0 V through a voltage hub (0.090 s per 60 degrees). */
+    public static final String AXON_MINI_MK2_6V = "axon-mini-mk2-6v";
     /** The goBILDA Dual Mode Torque servo (2000-0025-0002), 300 degrees: BIOBUZZ's colibri arms. */
     public static final String GOBILDA_TORQUE = "gobilda-2000-torque";
     /** The goBILDA Torque servo with five turns of travel (1800 degrees). */
@@ -33,6 +35,7 @@ public final class ServoCatalog {
     static {
         double turn = Math.toRadians(300.0);
         MODELS.put(AXON_MINI_PLUS, new Model(AXON_MINI_PLUS, fromSecondsPer60Degrees(0.110, 0.090), turn));
+        MODELS.put(AXON_MINI_MK2_6V, new Model(AXON_MINI_MK2_6V, Math.toRadians(60.0) / 0.090, turn));
         MODELS.put(GOBILDA_SUPER_SPEED, new Model(GOBILDA_SUPER_SPEED, fromSecondsPer60Degrees(0.055, 0.043), turn));
         MODELS.put(GOBILDA_TORQUE, new Model(GOBILDA_TORQUE, fromRpm(40.0, 50.0), turn));
         MODELS.put(GOBILDA_TORQUE_5_TURN, new Model(GOBILDA_TORQUE_5_TURN, fromRpm(40.0, 50.0), Math.toRadians(1800.0)));
