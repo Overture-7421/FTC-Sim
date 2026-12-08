@@ -125,7 +125,7 @@ public abstract class BiobuzzAllianceTeleOp extends OpMode {
         BiobuzzHoldShooter.Command command = shooter.update(
                 getRuntime(), gamepad1.right_bumper, estimate, estimator.confirmed(), tracker.tilt(), turretDegrees, flywheelTicks,
                 speed, turnRate);
-        hw.turretServo.setPower(command.turretPower);
+        hw.setTurretPower(command.turretPower);
         hw.hood.setPosition(command.hoodPosition);
         hw.stopper.setPosition(command.stopperOpen ? BiobuzzHardware.STOPPER_OPEN : BiobuzzHardware.STOPPER_SHUT);
         hw.setFlywheels(command.flywheelPower);

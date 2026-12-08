@@ -70,7 +70,7 @@ From the team's post-competition robot code (`Overture/FRC-23619-2027`, branch `
 | Chassis (4: `lf`, `lr` mirrored, `rf`, `rr`) | SWYFT Spike 550 motor | 12.7:1 motor to mecanum | `swyft-spike-6000`, `driveRatio` 12.7: 6000 rpm, 1.47 kg cm and 9.2 A at stall; wheels 112 mm, wheelbase 0.2424 m, track 0.3544 m. Fitted to the competition match speeds and coasting decelerations (below) |
 | Intake (`intake`) and indexer (`indexer`) | goBILDA Yellow Jacket, 6000 rpm, both inverted in the code | 2.5:1 | `goBILDA-bare-6000`, ratio 2.5, mirrored |
 | Shooter (`shooterLeft`, `shooterRight`) | goBILDA Yellow Jacket, 6000 rpm | 43/30 = 1.4333 to the main roller | `goBILDA-bare-6000`, ratio 43/30, viscous load 5.54e-5 N m s/rad (from `kF` 0.00046 at 11.8 V); a ball leaves at 0.70 of the rim speed of a 3 in wheel (`BIOBUZZ_FLYWHEEL_RADIUS_M`) |
-| Turret (`turret`) | Axon Mini servo | 2.75 servo to turret | `axon-mini-plus` (the Mini and Mini+ have the same speeds: 0.110 s per 60 degrees at 4.8 V, 0.090 s at 6 V); `turretRatio` 2.75 |
+| Turret (`turretLeft`, `turretRight`) | 2 × Axon Mini Mk2 servos, powered at 6.0 V via a voltage hub | 1.53 servo to turret | `axon-mini-mk2-6v` (0.090 s per 60 degrees at 6.0 V, 11.64 rad/s / 666.7 deg/s), Control Hub ports 0 and 5, unmirrored, averaged as equal-strength; `turretRatio` 1.53 (max turret speed 7.60 rad/s / 435.7 deg/s, 2.13× the previous single 5 V 2.75:1 profile) |
 | Colibri arms (`colibriLeft`, `colibriRight`) | goBILDA Torque servo, 300 degrees (`colibriRight` inverted in the code) | 40/30 servo to shaft | `gobilda-2000-torque` (`colibriLeft` mirrored), `COLIBRI_RATIO`, `COLIBRI_REST_RADIANS` (0.05 stowed up at 99 degrees, 0.48–0.49 down at FLOWER height; the kinematic contact plate caps its upward swing at the CAD's 60-degree stowed pose) |
 | Hood (`hood`) | goBILDA Super Speed servo, 300 degrees | (28/14) x (365/72) = 365/36 = 10.1389 servo to hood | `gobilda-2000-superspeed`, `HOOD_RATIO`, base launch elevation 51 degrees, stop 27 degrees (up to 78 degrees) |
 | Stopper (`brake`) | goBILDA Super Speed servo, 300 degrees (the owner's word; the code only commands 0.5 shut and 1.0 open) | 1:1 | `gobilda-2000-superspeed`; it holds the balls at the foot of the column while shut (below) |
@@ -103,14 +103,14 @@ At the start the four preloads wait at the stopper, so both read a ball; after f
 
 **The turret has four ways to be verified.** A motor turret by a fixture (`MechanismsSessionTest`, the `Turret Aim` OpMode: a P loop on a "turret" motor; a preloaded piece leaves along the held heading, 0, +45, -90 degrees, -45 with a mirrored motor). A servo turret by `MechanismsSessionTest` with the `Turret Servo` fixture. The stand-in BIOBUZZ programs by `BiobuzzStubSessionTest` and `BiobuzzAllianceSessionTest` ([biobuzz-stub](biobuzz-stub.md)), and the unmodified competition program (`FRC-23619-2027`) by `KatanaTests` (`-Pftcsim.katanaPackage`).
 
-### A turret turned by a continuous-rotation servo
+### A turret turned by continuous-rotation servos
 
-BIOBUZZ's turret is turned by a continuous-rotation servo (Axon Mini+) on the Control Hub's servo port 0, 2.75 turns of servo to one of the turret. The servo is a `CRServo` in the code, found by the name `turret`. A turret has a motor or a servo, not both.
+BIOBUZZ's turret is turned by two Axon Mini Mk2 continuous-rotation servos (`turretLeft` on Control Hub servo port 0 and `turretRight` on port 5), powered at 6.0 V through a voltage hub, at 1.53 turns of servo to one of the turret. Each servo is a `CRServo` in the code; when their commands differ, the simulator averages their angles and velocities as an equal-strength approximation. A turret has motor(s) or servo(s), not both.
 
 | Part | Model |
 |---|---|
-| Command | The pulse the hub sends: 1500 microseconds is stopped and 1000 or 2000 is full speed either way, clipped beyond 500 microseconds. The SDK's `setPower(1)` sends 2400 (it spans 600 to 2400 for a continuous-rotation servo), which is 0.9 of full speed here, and the simulator does not know where the real servo saturates. A dead band of 2 microseconds around the middle. |
-| Speed | The servo's no-load speed at the 5 V of a hub's servo port (`ServoCatalog`): `axon-mini-plus` 9.8 rad/s (an estimate between the datasheet's 0.110 s per 60 degrees at 4.8 V and 0.090 s at 6 V), `gobilda-2000-superspeed` 19.8 rad/s (0.055 s and 0.043 s), `gobilda-2000-torque` and `gobilda-2000-torque-5turn` 4.4 rad/s. |
+| Command | The pulse the hub sends: 1500 microseconds is stopped and 500 or 2500 is full speed either way (`FULL_SPEED_SPAN_MICROS` 1000). A dead band of 2 microseconds around the middle. |
+| Speed | The servo's no-load speed at its supply voltage (`ServoCatalog`): `axon-mini-mk2-6v` 11.64 rad/s (0.090 s per 60 degrees at 6.0 V via the voltage hub; at 1.53:1 that is 435.7 deg/s at the turret, 2.13× the previous 5 V `axon-mini-plus` at 2.75:1), `axon-mini-plus` 9.8 rad/s (interpolated to 5 V between 0.110 s at 4.8 V and 0.090 s at 6 V), `gobilda-2000-superspeed` 19.8 rad/s (0.055 s and 0.043 s), `gobilda-2000-torque` and `gobilda-2000-torque-5turn` 4.4 rad/s. |
 | Lag | 30 milliseconds, first order, an estimate. Torque, load and the servo's own position feedback are not modelled: the servo is a speed. |
 | Direction | Positive power turns the turret left (counter-clockwise from above), a mirrored servo the other way. |
 

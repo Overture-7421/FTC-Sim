@@ -87,22 +87,40 @@ public record LaunchSpec(
     }
 
     /**
-     * The motor that turns the launcher. Its shaft angle is zero when the session starts, which is the launcher facing
-     * along {@link LaunchSpec#direction}, and has no limit.
+     * The motor or servo(s) that turn the launcher. Their shaft angles are zero when the session starts, which is the
+     * launcher facing along {@link LaunchSpec#direction}, and have no limit. When more than one actuator drives the
+     * turret, their shaft angles are averaged as an equal-strength approximation.
      *
-     * @param ratio motor revolutions for one turn of the turret; above 0
-     * @param sign  +1 when the motor turning forward turns the turret to the left (counter-clockwise seen from above)
+     * @param motors the names of the actuator(s) that turn the turret; at least one
+     * @param ratio  actuator revolutions for one turn of the turret; above 0
+     * @param sign   +1 when the actuator turning forward turns the turret to the left (counter-clockwise seen from above)
      */
-    public record Turret(String motor, double ratio, int sign) {
+    public record Turret(List<String> motors, double ratio, int sign) {
         public Turret {
-            if (!(ratio > 0) || Math.abs(sign) != 1) {
-                throw new IllegalArgumentException("a turret needs a gear ratio above 0 and a sign of 1 or -1: " + motor);
+            motors = List.copyOf(motors);
+            if (motors.isEmpty() || !(ratio > 0) || Math.abs(sign) != 1) {
+                throw new IllegalArgumentException(
+                        "a turret needs at least one actuator, a gear ratio above 0 and a sign of 1 or -1: " + motors);
             }
+        }
+
+        /** A turret turned by a single motor or servo. */
+        public Turret(String motor, double ratio, int sign) {
+            this(List.of(motor), ratio, sign);
         }
 
         /** The turret's yaw, counter-clockwise from the launcher facing along its direction, when its shaft has turned {@code shaftAngleRad}. */
         public double yawRadians(double shaftAngleRad) {
             return sign * shaftAngleRad / ratio;
+        }
+
+        /** The turret's yaw from its actuators, averaged when more than one drives the same turret. */
+        public double yawRadians(PlantView plants) {
+            double sum = 0.0;
+            for (String motor : motors) {
+                sum += plants.shaftAngleRad(motor);
+            }
+            return yawRadians(sum / motors.size());
         }
     }
 

@@ -45,7 +45,7 @@ public final class BiobuzzFlowerAuto extends OpMode {
             case SPIN_UP:
                 hw.setFlywheels(0.8);
                 double turret = BiobuzzHardware.turretDegrees(hw.readPulses());
-                hw.turretServo.setPower(turret < 12 ? 0.2 : 0);
+                hw.setTurretPower(turret < 12 ? 0.2 : 0);
                 if (turret >= 12 && hw.flywheelTicks() > 900 && nearStopper()) {
                     hw.stopper.setPosition(BiobuzzHardware.STOPPER_OPEN);
                     enter(Stage.SHOOT);

@@ -191,7 +191,7 @@ class MechanismsSessionTest {
                         new LaunchSpec.Wheel("shooterLeft", RobotProfiles.BIOBUZZ_FLYWHEEL_RADIUS_M, 1),
                         new LaunchSpec.Wheel("shooterRight", RobotProfiles.BIOBUZZ_FLYWHEEL_RADIUS_M, 1)),
                 baseLaunch.efficiency(), baseLaunch.direction(), baseLaunch.dribbleSpeed(),
-                turret == null || turret.shaft() == null ? null : turret.aim(),
+                turret == null || turret.shafts().isEmpty() ? null : turret.aim(),
                 hood, baseLaunch.muzzle());
 
         return new RobotSpec(

@@ -162,7 +162,7 @@ class SessionFactoryTest {
         assertEquals(List.of("arm"), SessionFactory.robotInfo(arm).motors());
         assertEquals(0, SessionFactory.robotInfo(arm).lengthM(), "a robot that does not drive has no body to draw");
         assertEquals(
-                List.of("turret", "hood", "brake", "colibriLeft", "colibriRight"),
+                List.of("turretLeft", "turretRight", "hood", "brake", "colibriLeft", "colibriRight"),
                 SessionFactory.robotInfo(RobotProfiles.biobuzz()).servos());
     }
 }

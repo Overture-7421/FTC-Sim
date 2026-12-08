@@ -63,7 +63,8 @@ public final class BiobuzzHardware {
     public final Servo colibriRight;
     public final GoBildaPinpointDriver odo;
     public final Limelight3A limelight;
-    public final CRServo turretServo;
+    public final CRServo turretLeft;
+    public final CRServo turretRight;
     public final OctoQuad octoquad;
     /** The two colour sensors: one where a ball waits against the stopper, one near the intake that sees the fourth ball of the queue. */
     public final ColorRangeSensor upSensor;
@@ -95,8 +96,11 @@ public final class BiobuzzHardware {
         limelight.pipelineSwitch(0);
         limelight.start();
 
-        turretServo = hardwareMap.get(CRServo.class, "turret");
-        ((PwmControl) turretServo).setPwmRange(new PwmControl.PwmRange(500, 2500, 5000));
+        turretLeft = hardwareMap.get(CRServo.class, "turretLeft");
+        turretRight = hardwareMap.get(CRServo.class, "turretRight");
+        PwmControl.PwmRange turretRange = new PwmControl.PwmRange(500, 2500, 5000);
+        ((PwmControl) turretLeft).setPwmRange(turretRange);
+        ((PwmControl) turretRight).setPwmRange(turretRange);
         octoquad = hardwareMap.get(OctoQuad.class, "octoquad");
         octoquad.setChannelBankConfig(OctoQuad.ChannelBankConfig.ALL_PULSE_WIDTH);
         octoquad.setSingleChannelPulseWidthParams(5, PULSE_MIN_US, PULSE_MAX_US);
@@ -170,10 +174,15 @@ public final class BiobuzzHardware {
         shooterRight.setPower(power);
     }
 
+    public void setTurretPower(double power) {
+        turretLeft.setPower(power);
+        turretRight.setPower(power);
+    }
+
     /** Everything off. */
     public void stop() {
         drive(0, 0, 0);
-        turretServo.setPower(0);
+        setTurretPower(0);
         intake.setPower(0);
         indexer.setPower(0);
         setFlywheels(0);

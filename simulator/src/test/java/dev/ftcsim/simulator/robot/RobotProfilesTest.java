@@ -129,7 +129,8 @@ class RobotProfilesTest {
                 List.copyOf(spec.motors().keySet()));
         assertEquals(
                 Map.of(
-                        "turret", new Servo(173, 0, ServoCatalog.AXON_MINI_PLUS),
+                        "turretLeft", new Servo(173, 0, ServoCatalog.AXON_MINI_MK2_6V),
+                        "turretRight", new Servo(173, 5, ServoCatalog.AXON_MINI_MK2_6V),
                         "hood", new Servo(173, 1, ServoCatalog.GOBILDA_SUPER_SPEED, true, false),
                         "brake", new Servo(173, 2, ServoCatalog.GOBILDA_SUPER_SPEED, true, false),
                         "colibriLeft", new Servo(173, 3, ServoCatalog.GOBILDA_TORQUE, true, true),
@@ -137,7 +138,7 @@ class RobotProfilesTest {
                 spec.servos());
         assertEquals(
                 new Turret(
-                        "turret", 2.75, 1, 3.522 * 0.0254, 0.0, true,
+                        List.of("turretLeft", "turretRight"), 1.53, 1, 3.522 * 0.0254, 0.0, true,
                         List.of(
                                 new TurretEncoder(5, ThroughBoreEncoder.V1, 5.5, 0.0, true),
                                 new TurretEncoder(4, ThroughBoreEncoder.V1, 44.0 / 7.0, 0.45605 * 360.0, true))),

@@ -159,6 +159,40 @@ class RobotRigTest {
     }
 
     @Test
+    void biobuzzDualSixVoltTurretAveragesBothServosAndOutpacesThePreviousProfile() {
+        RobotSpec bio = RobotProfiles.biobuzz();
+        RobotRig rig = rigOf(new RobotSpec(
+                bio.name(), bio.hubs(), null, Map.of(), bio.servos(), bio.turret(), List.of(), List.of(), List.of(),
+                bio.imu(), bio.colorSensors(), bio.limelight(), bio.joints()));
+        int left = rig.wiring().servo("turretLeft").port();
+        int right = rig.wiring().servo("turretRight").port();
+        assertEquals(new HardwareDirectory.ServoWiring(CONTROL_HUB, 0, true), rig.wiring().servo("turretLeft"));
+        assertEquals(new HardwareDirectory.ServoWiring(CONTROL_HUB, 5, true), rig.wiring().servo("turretRight"));
+
+        // Drive both servos at full command (2500 us = 0x09C4) for 1 s and compare against the previous 5 V, 2.75:1 profile.
+        send(rig, CONTROL_HUB, DekaCommand.SET_SERVO_CONFIGURATION, left, 0x20, 0x4E);
+        send(rig, CONTROL_HUB, DekaCommand.SET_SERVO_PULSE_WIDTH, left, 0xC4, 0x09);
+        send(rig, CONTROL_HUB, DekaCommand.SET_SERVO_ENABLE, left, 1);
+        send(rig, CONTROL_HUB, DekaCommand.SET_SERVO_CONFIGURATION, right, 0x20, 0x4E);
+        send(rig, CONTROL_HUB, DekaCommand.SET_SERVO_PULSE_WIDTH, right, 0xC4, 0x09);
+        send(rig, CONTROL_HUB, DekaCommand.SET_SERVO_ENABLE, right, 1);
+        tickFor(rig, 1.0);
+
+        double newSettled = ServoCatalog.noLoadRadPerSec(ServoCatalog.AXON_MINI_MK2_6V);
+        double expectedNewYaw = newSettled * (1.0 - 0.03) / 1.53;
+        double previousYaw = ServoCatalog.noLoadRadPerSec(ServoCatalog.AXON_MINI_PLUS) * (1.0 - 0.03) / 2.75;
+        assertEquals(expectedNewYaw, rig.turretYawRadians(), 0.005);
+        assertTrue(rig.turretYawRadians() / previousYaw > 2.1, "6 V Mk2 at 1.53:1 is more than 2.1x faster than 5 V Mini+ at 2.75:1");
+
+        // Equal-strength averaging: opposing full commands settle to zero net speed, so the turret holds its yaw.
+        send(rig, CONTROL_HUB, DekaCommand.SET_SERVO_PULSE_WIDTH, right, 0xF4, 0x01); // 500 us (-1.0)
+        tickFor(rig, 0.25);
+        double settledOpposed = rig.turretYawRadians();
+        tickFor(rig, 0.5);
+        assertEquals(settledOpposed, rig.turretYawRadians(), 1e-4, "opposing equal commands cancel out once settled");
+    }
+
+    @Test
     void theJoinedColibriArmsShareOneAngleWhenTheirServoCommandsDiffer() {
         RobotSpec bio = RobotProfiles.biobuzz();
         RobotRig rig = rigOf(new RobotSpec(

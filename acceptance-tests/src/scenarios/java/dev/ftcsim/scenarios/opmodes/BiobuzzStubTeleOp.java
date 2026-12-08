@@ -104,7 +104,7 @@ public final class BiobuzzStubTeleOp extends OpMode {
                         estimate.x(), estimate.y(), Math.toDegrees(estimate.heading()), estimator.fixes()));
 
         double flywheelTicks = hw.flywheelTicks();
-        hw.turretServo.setPower((gamepad1.left_bumper ? TURRET_POWER : 0.0) - (gamepad1.right_bumper ? TURRET_POWER : 0.0));
+        hw.setTurretPower((gamepad1.left_bumper ? TURRET_POWER : 0.0) - (gamepad1.right_bumper ? TURRET_POWER : 0.0));
         telemetry.addData("Turret", String.format(Locale.ROOT, "deg=%.1f p5=%d p4=%d", turretDegrees, pulses[5], pulses[4]));
 
         hoodPosition = Math.max(0.0, Math.min(BiobuzzShotSolver.HOOD_MAX_POSITION,

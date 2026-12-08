@@ -145,7 +145,9 @@ public final class Mechanisms {
             requireConditionsMotors(plants, launch.active(), "launcher '" + launch.name() + "'");
             launch.wheels().forEach(wheel -> requireShaft(plants, wheel.motor(), "launcher '" + launch.name() + "'"));
             if (launch.turret() != null) {
-                requireShaft(plants, launch.turret().motor(), "launcher '" + launch.name() + "'");
+                for (String motor : launch.turret().motors()) {
+                    requireShaft(plants, motor, "launcher '" + launch.name() + "'");
+                }
                 storages.get(launch.storage()).turret = launch.turret();
             }
             if (launch.hood() != null) {
@@ -334,7 +336,7 @@ public final class Mechanisms {
         if (turret == null) {
             return direction;
         }
-        double turn = turret.yawRadians(plants.shaftAngleRad(turret.motor()));
+        double turn = turret.yawRadians(plants);
         double cos = StrictMath.cos(turn);
         double sin = StrictMath.sin(turn);
         return new Vec3(direction.x() * cos - direction.y() * sin, direction.x() * sin + direction.y() * cos, direction.z());
@@ -356,7 +358,7 @@ public final class Mechanisms {
         if (turned == null || storage.turret == null) {
             return point;
         }
-        double yaw = storage.turret.yawRadians(plants.shaftAngleRad(storage.turret.motor()));
+        double yaw = storage.turret.yawRadians(plants);
         double cos = StrictMath.cos(yaw);
         double sin = StrictMath.sin(yaw);
         double dx = point.x() - turned.axisX();

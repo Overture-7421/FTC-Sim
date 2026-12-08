@@ -42,7 +42,7 @@ public final class BiobuzzHoldShooter {
     /** Where the flywheels idle when there is nothing at all to work a speed out from (an estimate that cannot reach the CELL). */
     static final double IDLE_TICKS_PER_SECOND = 1500.0;
     static final double AIM_GAIN = 0.011;
-    /** The turret's servo (an Axon Mini+ behind 0.99:1) turns about 510 degrees a second at full power: nothing here holds it back. */
+    /** The turret's two 6 V Axon Mini Mk2 servos behind 1.53:1 turn about 436 degrees a second at full power: nothing here holds them back. */
     static final double AIM_LIMIT = 1.0;
     /**
      * While the pose is not confirmed the turret sweeps this far either side of where the HIVE should be, once in this many seconds:
