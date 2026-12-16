@@ -52,6 +52,7 @@ object App {
 
     /** Opens the window on [host] with [options], calls [started] once the window's services exist, and returns when it has closed. */
     fun run(host: AppHost, options: AppOptions, started: suspend (AppServices, AppUi) -> Unit) {
+        MacHabits.adopt()
         // exitProcessOnExit = false: the caller's code after this returns (closing the host, starting a fetched installer) must run.
         application(exitProcessOnExit = false) {
             val settingsFile = remember { options.settingsFile ?: UserDirectories.uiSettingsFile() }

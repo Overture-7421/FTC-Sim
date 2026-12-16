@@ -27,8 +27,11 @@ A downloaded, unsigned application is blocked once: try to open it, then System 
 | Jolt's library inside its jar | `NativeLibrary` (`sim-physics`) |
 | GLFW next to AWT: LWJGL's `glfw_async`, AWT started first, no event polling | `GlfwThread` (`desktop-ui`) |
 | Timer: no high-resolution timer, `LockSupport.parkNanos` instead | `HighResolutionParker` (`platform`) |
+| Shortcuts with Cmd | `AppShell` (`desktop-ui`) |
+| Cmd+Q closes the window like its button, and App Nap does not slow a covered window down | `MacHabits` (`desktop-ui`), `MacActivity` (`platform`) |
+| No accent menu while a letter is held: GLFW turns it off when it starts, so there is no code for it | `GlfwThread` |
 | Where JDKs are | `jdk-patterns-mac.txt` (`app`) |
-| `FTC-Sim.app` and its zip, made by `jpackage`, signed ad hoc | `app/mac-app.gradle.kts`, applied on a Mac only |
+| `FTC-Sim.app` and its zip, made by `jpackage`, signed ad hoc; its icon is the window's `icon.png` | `app/mac-app.gradle.kts`, applied on a Mac only |
 | Updating: fetch the zip for this processor, check it, swap the application after the window closed | `MacUpdate`, `replace-mac-app.sh` (`app`) |
 
 The update goes through the same `GitHubUpdater` as on Windows ([updates.md](updates.md)), checksum included. It looks for `FTC-Sim-<version>-mac-arm64.zip` or `FTC-Sim-<version>-mac-x64.zip` in the release. The release workflow builds them when *include_mac* is ticked, and only then is a Mac offered that version; a dry run (*publish* off) builds them without releasing anything. A failed swap keeps the old application; `updates/update.log` says why.
@@ -37,6 +40,6 @@ The update goes through the same `GitHubUpdater` as on Windows ([updates.md](upd
 
 ## Not verified
 
-- Anything on a real Mac: the window, the 3D viewport, controllers, how smooth frames are without the high-resolution timer, importing and running a project.
+- Anything on a real Mac: the window, the 3D viewport, controllers, driving with held keys, Cmd+Q, how smooth frames are without the high-resolution timer, importing and running a project.
 - The Mac part of the release workflow, `jpackage`, the ad-hoc signature, Gatekeeper's questions, and the update from a real release.
 - The test suite on a Mac. Tests of Windows paths, `FTC-Sim.cmd` and its folder are skipped there; `MacUpdateTest` runs the swap script only there. On Windows the script was tried by hand with stand-ins for `ditto` and `open`.

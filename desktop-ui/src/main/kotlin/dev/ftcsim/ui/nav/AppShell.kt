@@ -23,9 +23,12 @@ import androidx.compose.ui.input.key.KeyEvent
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.isAltPressed
 import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isMetaPressed
 import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import dev.ftcsim.contracts.host.HostPlatform
 import dev.ftcsim.ui.common.AppIcons
 import dev.ftcsim.ui.common.Tip
 
@@ -34,15 +37,25 @@ private val DIGIT_KEYS = listOf(Key.One, Key.Two, Key.Three, Key.Four)
 /**
  * The frame around every screen: a Material 3 navigation rail with the destinations and a Back button, and the shown
  * destination beside it. Ctrl+1 to Ctrl+4 go to the destinations in the order of the rail and Alt+Left goes back, from
- * wherever the keyboard focus is.
+ * wherever the keyboard focus is. On a Mac ([mac]) the key for all of them is Cmd: Ctrl with a digit changes desktops there,
+ * and Option with an arrow moves by words in a text. Cmd+Left goes to the start of a line in a text, so it goes back only
+ * when the content had no use for it.
  */
 @Composable
-fun AppShell(navigator: Navigator, modifier: Modifier = Modifier, content: @Composable (Destination) -> Unit) {
+fun AppShell(
+    navigator: Navigator,
+    modifier: Modifier = Modifier,
+    mac: Boolean = HostPlatform.current().isMac,
+    content: @Composable (Destination) -> Unit,
+) {
     val state by navigator.state.collectAsState()
-    Row(modifier.fillMaxSize().onPreviewKeyEvent { navigator.handleShortcut(it) }) {
+    val shortcuts = Modifier
+        .onPreviewKeyEvent { navigator.handleDestinationKey(it, mac) || (!mac && navigator.handleBackKey(it, mac = false)) }
+        .onKeyEvent { mac && navigator.handleBackKey(it, mac = true) }
+    Row(modifier.fillMaxSize().then(shortcuts)) {
         NavigationRail(
             header = {
-                Tip("Back (Alt+Left)") {
+                Tip(if (mac) "Back (Cmd+Left)" else "Back (Alt+Left)") {
                     IconButton(onClick = { navigator.back() }, enabled = state.canGoBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Back")
                     }
@@ -69,17 +82,17 @@ private fun iconOf(destination: Destination): ImageVector = when (destination) {
     Destination.SETTINGS -> Icons.Filled.Settings
 }
 
-/** Handles the shortcuts of the shell; true when [event] was one of them. */
-internal fun Navigator.handleShortcut(event: KeyEvent): Boolean {
-    if (event.type != KeyEventType.KeyDown) return false
-    if (event.isCtrlPressed) {
-        val index = DIGIT_KEYS.indexOf(event.key)
-        if (index in Destination.entries.indices) {
-            go(Destination.entries[index])
-            return true
-        }
-    } else if (event.isAltPressed && event.key == Key.DirectionLeft) {
-        return back()
-    }
-    return false
+/** Goes to a destination when [event] is the shortcut of one; true when it was. */
+private fun Navigator.handleDestinationKey(event: KeyEvent, mac: Boolean): Boolean {
+    val index = DIGIT_KEYS.indexOf(event.key)
+    val modifier = if (mac) event.isMetaPressed else event.isCtrlPressed
+    if (event.type != KeyEventType.KeyDown || !modifier || index !in Destination.entries.indices) return false
+    go(Destination.entries[index])
+    return true
+}
+
+/** Goes back when [event] is the shortcut for it; true when that led somewhere. */
+private fun Navigator.handleBackKey(event: KeyEvent, mac: Boolean): Boolean {
+    val modifier = if (mac) event.isMetaPressed else event.isAltPressed && !event.isCtrlPressed
+    return event.type == KeyEventType.KeyDown && modifier && event.key == Key.DirectionLeft && back()
 }

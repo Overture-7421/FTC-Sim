@@ -27,7 +27,7 @@ The fake host (`FakeApp`, `FakeAppHost`, `FakeSimulatorLink`) lives in the modul
 
 The window is **project-first**: a person opens the folder of their robot code and everything follows; a built program is the application's private detail.
 
-- A navigation rail lists **Projects, Controls, Simulator, Settings** (Simulator is `Destination.PRACTICE` in code), with Back above it. Ctrl+1 to Ctrl+4 go to the destinations in rail order, Alt+Left goes back.
+- A navigation rail lists **Projects, Controls, Simulator, Settings** (Simulator is `Destination.PRACTICE` in code), with Back above it. Ctrl+1 to Ctrl+4 go to the destinations in rail order, Alt+Left goes back. On a Mac they are Cmd+1 to Cmd+4 and Cmd+Left; a text field that has the focus keeps Cmd+Left for itself.
 - `Navigator` keeps each visited place once, so Back always leads somewhere new.
 - Only the shown destination is composed, so screen state lives in `AppUi` and session, viewport and settings in `AppServices`. Leaving Simulator does not stop the run and leaving Projects does not stop a build.
 

@@ -21,6 +21,11 @@ abstract class MacApp @Inject constructor(private val exec: ExecOperations, priv
     @get:Input
     abstract val appVersion: Property<String>
 
+    /** The window's icon, a PNG of 256 by 256 pixels. */
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val icon: RegularFileProperty
+
     @get:OutputDirectory
     abstract val output: DirectoryProperty
 
@@ -36,6 +41,8 @@ abstract class MacApp @Inject constructor(private val exec: ExecOperations, priv
             from(folder.resolve("licenses")) { into("licenses") }
             into(input)
         }
+        val icns = temporaryDir.resolve("FTC-Sim.icns")
+        icns.writeBytes(icns(icon.get().asFile.readBytes()))
         val target = output.get().asFile
         files.delete { delete(target, zip) }
         target.mkdirs()
@@ -46,6 +53,7 @@ abstract class MacApp @Inject constructor(private val exec: ExecOperations, priv
                 "--input", input.path, "--main-jar", "app.jar", "--main-class", "dev.ftcsim.app.Main",
                 "--runtime-image", folder.resolve("runtime").path,
                 "--app-version", bundleVersion(appVersion.get()), "--mac-package-identifier", "dev.ftcsim.app",
+                "--icon", icns.path,
             )
             javaOptions.get().forEach { args("--java-options", it) }
         }
@@ -54,6 +62,14 @@ abstract class MacApp @Inject constructor(private val exec: ExecOperations, priv
             executable = "/usr/bin/ditto"
             args("-c", "-k", "--keepParent", target.resolve("FTC-Sim.app").path, zip.get().asFile.path)
         }
+    }
+
+    /** The PNG as a Mac icon file: "icns" and the length of the file, then "ic08" (256 by 256 pixels), the length of that part and the PNG. */
+    private fun icns(png: ByteArray): ByteArray {
+        val header = java.nio.ByteBuffer.wrap(png)
+        check(header.getInt(16) == 256 && header.getInt(20) == 256) { "the icon must have 256 by 256 pixels" }
+        return java.nio.ByteBuffer.allocate(16 + png.size)
+            .put("icns".toByteArray()).putInt(16 + png.size).put("ic08".toByteArray()).putInt(8 + png.size).put(png).array()
     }
 
     /** macOS wants up to three numbers, the first not 0. Only the Finder shows it; FTC-Sim's own version is in version.properties. */
@@ -76,6 +92,7 @@ val macApp = tasks.register<MacApp>("macApp") {
             .filter { it.isNotEmpty() && !it.startsWith("#") } +
             listOf("-XX:-CreateCoredumpOnCrash", "-Dstdout.encoding=UTF-8", "-Dstderr.encoding=UTF-8"),
     )
+    icon.set(rootProject.layout.projectDirectory.file("desktop-ui/src/main/resources/dev/ftcsim/ui/icon.png"))
     appVersion.set(providers.gradleProperty("appVersion").orElse("0.0.0-dev"))
     output.set(layout.buildDirectory.dir("dist/mac"))
     zip.set(layout.buildDirectory.file("dist/FTC-Sim-${project.extra["hostId"]}.zip"))
