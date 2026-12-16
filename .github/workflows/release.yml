@@ -21,7 +21,7 @@ on:
         required: true
         type: string
       run_checks:
-        description: "Run the whole test suite first (about 5 minutes)"
+        description: "Run the whole test suite (about 5 minutes on Windows), on the Macs too when they are included"
         required: false
         type: boolean
         default: true
@@ -79,6 +79,8 @@ jobs:
     needs: version
     if: inputs.include_mac
     strategy:
+      # Each kind of Mac reports for itself.
+      fail-fast: false
       matrix:
         include:
           - runner: macos-15
@@ -86,7 +88,7 @@ jobs:
           - runner: macos-15-intel
             processor: x64
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+    timeout-minutes: 90
     env:
       VERSION: ${{ needs.version.outputs.version }}
       ZIP: FTC-Sim-${{ needs.version.outputs.version }}-mac-${{ matrix.processor }}.zip
@@ -122,6 +124,19 @@ jobs:
           name: mac-${{ matrix.processor }}
           path: release/*
           if-no-files-found: error
+
+      # After the zip is kept, so that it can be tried by hand whatever the tests say. A failure still stops the release.
+      - name: Test
+        if: inputs.run_checks
+        run: ./gradlew --no-daemon --continue check "-PappVersion=$VERSION"
+
+      - name: Keep the test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-${{ matrix.processor }}
+          path: "**/build/reports/tests/"
+          if-no-files-found: ignore
 
   release:
     needs: [version, mac]

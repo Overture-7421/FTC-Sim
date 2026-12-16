@@ -75,6 +75,7 @@ class ReleaseFilesTest {
         assertTrue(workflow.contains("processor: arm64") && MacUpdate.zipName(HostPlatform.MAC_ARM64).matcher("FTC-Sim-1.2.3-mac-arm64.zip").matches());
         assertTrue(workflow.contains("processor: x64") && MacUpdate.zipName(HostPlatform.MAC_X64).matcher("FTC-Sim-1.2.3-mac-x64.zip").matches());
         assertTrue(workflow.contains("FTC-Sim.app/Contents/MacOS/FTC-Sim\" --self-test"), "the application is tried before it is handed on");
+        assertTrue(workflow.contains("./gradlew --no-daemon --continue check \"-PappVersion=$VERSION\""), "the test suite runs on the Macs too");
         int fetched = workflow.indexOf("Fetch the Mac applications");
         assertTrue(fetched > 0 && fetched < workflow.indexOf("Collect the files of the release"), "the checksums cover the Mac zips");
     }
