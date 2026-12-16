@@ -128,7 +128,13 @@ jobs:
       # After the zip is kept, so that it can be tried by hand whatever the tests say. A failure still stops the release.
       - name: Test
         if: inputs.run_checks
-        run: ./gradlew --no-daemon --continue check
+        timeout-minutes: 40
+        # Tests that hang say nothing: after 35 minutes the stacks of every Java process go beside the test reports.
+        run: |
+          mkdir -p build/reports/tests
+          (sleep 2100; for pid in $(jps -q); do echo "== $pid"; jstack -l "$pid"; done) > build/reports/tests/threads.txt 2>&1 &
+          trap "kill $! 2>/dev/null || true" EXIT
+          ./gradlew --no-daemon --continue check
 
       - name: Keep the test reports
         if: failure()
