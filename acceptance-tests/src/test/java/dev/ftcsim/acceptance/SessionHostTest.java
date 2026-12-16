@@ -42,7 +42,8 @@ class SessionHostTest {
             world.host().init("Session Reader");
             world.host().start();
 
-            var snapshot = world.awaitTelemetry("the reader to run", s -> !s.lines().isEmpty());
+            var snapshot = world.awaitTelemetry(
+                    "the reader to run", s -> !s.lines().isEmpty() && !s.lines().equals(List.of("Status : Robot is stopped")));
             assertEquals(2, snapshot.lines().size(), snapshot.lines().toString());
             assertEquals("session : written by the Session Writer", snapshot.lines().get(0));
             assertEquals(neutralPadLine(), snapshot.lines().get(1));

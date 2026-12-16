@@ -8,6 +8,7 @@ import static org.objectweb.asm.Opcodes.ACC_PUBLIC;
 import static org.objectweb.asm.Opcodes.INVOKESTATIC;
 import static org.objectweb.asm.Opcodes.RETURN;
 
+import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.Writer;
@@ -133,8 +134,9 @@ final class FakeProject {
         export.add("module\t:Common\tlibrary\torg.common");
         export.add("module\t:Samples\tlibrary\torg.samples");
         export.add("module\t:TeamCode\tapplication\torg.team");
-        export.add("res\t:TeamCode\t${cwd}\\TeamCode\\src\\main\\res");
-        export.add("assets\t:TeamCode\t${cwd}\\TeamCode\\src\\main\\assets");
+        String main = String.join(File.separator, "${cwd}", "TeamCode", "src", "main", "");
+        export.add("res\t:TeamCode\t" + main + "res");
+        export.add("assets\t:TeamCode\t" + main + "assets");
     }
 
     private void library(String origin, String id, Path classes, Path aar, Path... javaResources) {

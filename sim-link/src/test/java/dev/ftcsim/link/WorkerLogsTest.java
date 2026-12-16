@@ -13,6 +13,8 @@ import java.util.List;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 class WorkerLogsTest {
@@ -78,6 +80,7 @@ class WorkerLogsTest {
     }
 
     @Test
+    @EnabledOnOs(value = OS.WINDOWS, disabledReason = "elsewhere a read-only file can be deleted")
     void aLogThatCannotBeDeletedStaysAndTheRestStillGo() throws IOException {
         Path locked = file("worker-old.log", 1_000);
         file("worker-older.log", 500);

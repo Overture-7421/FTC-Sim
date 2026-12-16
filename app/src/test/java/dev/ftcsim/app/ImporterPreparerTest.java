@@ -36,6 +36,8 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -302,6 +304,7 @@ class ImporterPreparerTest {
     }
 
     @Test
+    @EnabledOnOs(value = OS.WINDOWS, disabledReason = "only Windows keeps a folder while a file in it is open")
     void aProgramThatASessionStillHasOpenStaysUntilTheNextTimeAndIsThenRemoved() throws Exception {
         Prepared first = prepareVersion(1);
         prepareVersion(2);

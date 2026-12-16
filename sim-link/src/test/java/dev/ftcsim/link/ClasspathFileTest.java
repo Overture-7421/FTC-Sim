@@ -32,9 +32,10 @@ class ClasspathFileTest {
         Path absolute = jar("absolute.jar");
         jar("beside.jar");
         Files.createDirectories(folder.resolve("lib"));
-        jar("lib\\inner.jar");
+        String inner = "lib" + File.separator + "inner.jar";
+        jar(inner);
         ClasspathFile file = ClasspathFile.read(
-                write("# the jars", "", "worker = " + absolute + File.pathSeparator + "beside.jar" + File.pathSeparator + "lib\\inner.jar", "note=C:\\no escapes\\here"),
+                write("# the jars", "", "worker = " + absolute + File.pathSeparator + "beside.jar" + File.pathSeparator + inner, "note=C:\\no escapes\\here"),
                 KEYS);
 
         assertEquals(List.of(absolute, folder.resolve("beside.jar"), folder.resolve("lib").resolve("inner.jar")), file.classpath("worker"));

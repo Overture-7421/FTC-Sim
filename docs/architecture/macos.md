@@ -2,7 +2,7 @@
 
 How the code supports macOS (Apple Silicon and Intel), how to run and package it there, and what nobody has tried yet. Read it before changing anything that differs between Windows and a Mac.
 
-**Status: experimental, and not agreed by every owner.** "Only Windows" in `AGENTS.md` and [decisions.md](decisions.md) section 11 still stands until they decide. Everything here was written and checked on Windows; **nothing has run on a Mac**.
+**Status: experimental, and not agreed by every owner.** "Only Windows" in `AGENTS.md` and [decisions.md](decisions.md) section 11 still stands until they decide. It was written on Windows. The release workflow builds it on GitHub's Macs and runs its self-test and the test suite there; **nobody has used its window on a Mac yet**.
 
 ## Running it from source
 
@@ -38,8 +38,14 @@ The update goes through the same `GitHubUpdater` as on Windows ([updates.md](upd
 
 `-Pftcsim.platform=mac-arm64` (or `mac-x64`) on a Windows PC checks that the Mac libraries resolve, compile and have licence notices. Do not run or package such a build there.
 
+## Known differences
+
+- `FileObserver` in a team's code reports late: Java looks at the folder every few seconds on a Mac, and misses a file that is created and deleted in between.
+- Windows keeps a prepared program's folder while a session has it open. A Mac does not, so preparing the same project twice more with changed code during a run can remove the running program's files.
+
 ## Not verified
 
-- Anything on a real Mac: the window, the 3D viewport, controllers, driving with held keys, Cmd+Q, how smooth frames are without the high-resolution timer, importing and running a project.
-- The Mac part of the release workflow, `jpackage`, the ad-hoc signature, Gatekeeper's questions, and the update from a real release.
-- The test suite on a Mac. Tests of Windows paths, `FTC-Sim.cmd` and its folder are skipped there; `MacUpdateTest` runs the swap script only there. On Windows the script was tried by hand with stand-ins for `ditto` and `open`.
+- By hand on a Mac: the window, the 3D viewport, controllers, driving with held keys, Cmd+Q, how smooth frames are without the high-resolution timer, importing and running a project.
+- Apple Silicon, until a run of the release workflow gets such a machine: on 2026-12-16 GitHub had none free. On Intel the application was built, its signature checked and its self-test passed.
+- Gatekeeper's questions, and the update from a real release.
+- What the tests skip on a Mac: Windows paths, file locks, `FTC-Sim.cmd` and its folder. `MacUpdateTest` (the swap script) and `MacActivityTest` run only there.

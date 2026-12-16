@@ -128,7 +128,7 @@ jobs:
       # After the zip is kept, so that it can be tried by hand whatever the tests say. A failure still stops the release.
       - name: Test
         if: inputs.run_checks
-        run: ./gradlew --no-daemon --continue check "-PappVersion=$VERSION"
+        run: ./gradlew --no-daemon --continue check
 
       - name: Keep the test reports
         if: failure()
@@ -164,9 +164,7 @@ jobs:
 
       - name: Test
         if: inputs.run_checks
-        env:
-          VERSION: ${{ needs.version.outputs.version }}
-        run: ./gradlew.bat --no-daemon check "-PappVersion=$env:VERSION"
+        run: ./gradlew.bat --no-daemon check
 
       - name: Build the distribution
         env:
