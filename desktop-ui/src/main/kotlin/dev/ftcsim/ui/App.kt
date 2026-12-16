@@ -110,7 +110,7 @@ object App {
                     onDispose { window.removeWindowFocusListener(listener) }
                 }
                 val files = remember(window) { AwtFileChooser { window } }
-                FtcSimTheme { AppContent(services, ui, files, AwtLogOpener(), AwtUrlOpener(), settingsFile?.toString()) }
+                FtcSimTheme { AppContent(services, ui, files, AwtLogOpener(), AwtUrlOpener(), settingsFile.toString()) }
             }
         }
     }

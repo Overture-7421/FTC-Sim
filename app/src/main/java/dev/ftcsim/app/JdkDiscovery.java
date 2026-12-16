@@ -1,5 +1,6 @@
 package dev.ftcsim.app;
 
+import dev.ftcsim.contracts.host.HostPlatform;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -92,16 +93,18 @@ final class JdkDiscovery {
         return new Search(usable, rejected);
     }
 
-    private static Jdk examine(Path home) throws Unusable {
+    private Jdk examine(Path home) throws Unusable {
         if (!Files.isDirectory(home)) {
             throw new Unusable("it is not a folder");
         }
-        Path bin = home.resolve("bin");
-        if (!Files.isRegularFile(bin.resolve("java.exe"))) {
-            throw new Unusable("it has no bin\\java.exe, so it is not a Java installation");
+        HostPlatform platform = machine.platform();
+        Path java = Path.of("bin", platform.executable("java"));
+        Path javac = Path.of("bin", platform.executable("javac"));
+        if (!Files.isRegularFile(home.resolve(java))) {
+            throw new Unusable("it has no " + java + ", so it is not a Java installation");
         }
-        if (!Files.isRegularFile(bin.resolve("javac.exe"))) {
-            throw new Unusable("it has no bin\\javac.exe, so it is a Java runtime without the compiler, not a JDK");
+        if (!Files.isRegularFile(home.resolve(javac))) {
+            throw new Unusable("it has no " + javac + ", so it is a Java runtime without the compiler, not a JDK");
         }
         Map<String, String> release = release(home.resolve("release"));
         String version = release.get("JAVA_VERSION");
@@ -113,8 +116,9 @@ final class JdkDiscovery {
             throw new Unusable("its Java version '" + version + "' cannot be read");
         }
         String architecture = release.getOrDefault("OS_ARCH", "").toLowerCase(Locale.ROOT);
-        if (!architecture.isEmpty() && !architecture.equals("x86_64") && !architecture.equals("amd64")) {
-            throw new Unusable("it is a " + architecture + " JDK; only 64-bit x64 is supported");
+        if (!architecture.isEmpty() && !platform.runs(architecture)) {
+            String supported = platform == HostPlatform.MAC_ARM64 ? "Apple Silicon (aarch64)" : "64-bit x64";
+            throw new Unusable("it is a " + architecture + " JDK; only " + supported + " is supported");
         }
         int number = Integer.parseInt(major.group(1));
         if (number < OLDEST || number > NEWEST) {

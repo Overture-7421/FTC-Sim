@@ -1,12 +1,14 @@
 package dev.ftcsim.link;
 
 import dev.ftcsim.link.wire.Handshake;
+import dev.ftcsim.contracts.host.HostPlatform;
 import java.io.File;
 import java.io.IOException;
 import java.net.InetAddress;
 import java.net.ServerSocket;
 import java.nio.charset.Charset;
 import java.nio.charset.CharsetEncoder;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.SecureRandom;
@@ -196,8 +198,12 @@ public final class WorkerLauncher {
     /**
      * The Java launcher reads an argument file in the encoding of the operating system, which on Windows is the
      * code page and not UTF-8, so a path with a letter such as the one in a user named Zoë is only right in that.
+     * On a Mac it passes the bytes on as they are, and paths are UTF-8 whatever the locale says.
      */
     static Charset argumentFileCharset() {
+        if (HostPlatform.current().isMac()) {
+            return StandardCharsets.UTF_8;
+        }
         String name = System.getProperty("native.encoding");
         try {
             return name == null ? Charset.defaultCharset() : Charset.forName(name);
@@ -234,8 +240,7 @@ public final class WorkerLauncher {
                 return path;
             }
         }
-        boolean windows = System.getProperty("os.name", "").toLowerCase(Locale.ROOT).startsWith("windows");
-        return Path.of(System.getProperty("java.home"), "bin", windows ? "java.exe" : "java");
+        return Path.of(System.getProperty("java.home"), "bin", HostPlatform.current().executable("java"));
     }
 
     private static String launchId() {

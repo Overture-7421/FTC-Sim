@@ -1,5 +1,6 @@
 package dev.ftcsim.link;
 
+import dev.ftcsim.contracts.host.HostPlatform;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -30,11 +31,9 @@ public final class WorkerEnvironment {
 
     private WorkerEnvironment() {}
 
-    /** {@code %LOCALAPPDATA%\FTC-Sim\natives}, a per-user cache that survives updates and that no one else writes. */
+    /** {@code FTC-Sim/natives} in the user's data folder, a per-user cache that survives updates and that no one else writes. */
     public static Path defaultNativeDirectory() {
-        String local = System.getenv("LOCALAPPDATA");
-        Path base = local == null || local.isBlank() ? Path.of(System.getProperty("user.home"), "AppData", "Local") : Path.of(local);
-        return base.resolve("FTC-Sim").resolve("natives");
+        return HostPlatform.current().userData(System::getenv).resolve("FTC-Sim").resolve("natives");
     }
 
     /** Deletes a file or a directory with everything in it; what cannot be deleted is left. */

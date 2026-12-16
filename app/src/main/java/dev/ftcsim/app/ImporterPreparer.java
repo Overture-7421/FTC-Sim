@@ -83,7 +83,7 @@ final class ImporterPreparer implements ProgramPreparer, AutoCloseable {
 
     /** The preparer of this computer, which builds with the real importer. */
     static ImporterPreparer forThisMachine(AppFolders folders, Machine machine, Source<AppClasspath> classpath) {
-        return new ImporterPreparer(folders, machine, JdkPatterns::bundled, classpath, ProjectImporter::importProject);
+        return new ImporterPreparer(folders, machine, () -> JdkPatterns.bundled(machine.platform()), classpath, ProjectImporter::importProject);
     }
 
     @Override

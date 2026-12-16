@@ -5,21 +5,26 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import dev.ftcsim.app.JdkDiscovery.Jdk;
 import dev.ftcsim.app.JdkDiscovery.Search;
+import dev.ftcsim.contracts.host.HostPlatform;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
+/** The places of a Windows computer, whose paths only Windows reads; a Mac's are in {@link MacLocationsTest}. */
+@EnabledOnOs(OS.WINDOWS)
 class JdkDiscoveryTest {
 
     @TempDir
     Path root;
 
     private Search search(FakeMachine pc) throws IOException {
-        return new JdkDiscovery(pc.machine(), JdkPatterns.bundled()).search();
+        return new JdkDiscovery(pc.machine(), JdkPatterns.bundled(HostPlatform.WINDOWS_X64)).search();
     }
 
     @Test

@@ -25,6 +25,8 @@ import javax.tools.ToolProvider;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -40,6 +42,7 @@ import org.junit.jupiter.api.io.TempDir;
  */
 @Tag("two-process")
 @Timeout(600)
+@EnabledOnOs(OS.WINDOWS)
 class DistributionEndToEndTest {
 
     private static final int NOT_UNZIPPED = 79;

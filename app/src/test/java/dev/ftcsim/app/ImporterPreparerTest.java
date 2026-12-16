@@ -120,7 +120,7 @@ class ImporterPreparerTest {
         Path shim = Files.writeString(root.resolve("android-shim.jar"), "jar");
         Path adapters = Files.writeString(root.resolve("sdk-common.jar"), "jar");
         ownJars = new AppClasspath(List.of(shim), List.of(shim, adapters));
-        preparer = new ImporterPreparer(folders, pc.machine(), JdkPatterns::bundled, () -> ownJars, (request, progress) -> {
+        preparer = new ImporterPreparer(folders, pc.machine(), () -> JdkPatterns.bundled(pc.machine().platform()), () -> ownJars, (request, progress) -> {
             builds.incrementAndGet();
             lastRequest = request;
             return build.run(request, progress);

@@ -1,0 +1,10 @@
+# The places to look for a JDK on a Mac, for the project's own Gradle build: jdk-patterns.txt says what for and how.
+/Library/Java/JavaVirtualMachines/*/Contents/Home
+%HOME%/Library/Java/JavaVirtualMachines/*/Contents/Home
+/Applications/Android Studio*.app/Contents/jbr/Contents/Home
+%HOME%/Applications/Android Studio*.app/Contents/jbr/Contents/Home
+%HOME%/.gradle/jdks/*/Contents/Home
+%HOME%/.gradle/jdks/*/*/Contents/Home
+%HOME%/.sdkman/candidates/java/*
+/opt/homebrew/opt/openjdk@*/libexec/openjdk.jdk/Contents/Home
+/usr/local/opt/openjdk@*/libexec/openjdk.jdk/Contents/Home

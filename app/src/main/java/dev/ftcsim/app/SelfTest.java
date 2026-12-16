@@ -1,5 +1,6 @@
 package dev.ftcsim.app;
 
+import dev.ftcsim.contracts.host.HostPlatform;
 import dev.ftcsim.contracts.session.Catalogue;
 import dev.ftcsim.contracts.session.SessionInfo;
 import dev.ftcsim.contracts.session.SessionStatus;
@@ -18,7 +19,6 @@ import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Locale;
 import java.util.Optional;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
@@ -51,9 +51,6 @@ final class SelfTest {
     private static final List<String> WINDOW_CLASSES = List.of(
             "dev.ftcsim.ui.App", "androidx.compose.ui.window.WindowState", "org.jetbrains.skiko.SkiaLayer", "org.lwjgl.glfw.GLFW",
             "dev.ftcsim.importer.ProjectImporter", "com.fasterxml.jackson.databind.ObjectMapper");
-    private static final List<String> WINDOW_NATIVES = List.of(
-            "skiko-windows-x64.dll", "windows/x64/org/lwjgl/lwjgl.dll", "windows/x64/org/lwjgl/glfw/glfw.dll",
-            "windows/x64/org/lwjgl/opengl/lwjgl_opengl.dll");
     private static final String PHYSICS_WORLD = "dev.ftcsim.physics.PhysicsWorld";
 
     /** The Java that is running, so that a test can describe another one. */
@@ -69,6 +66,23 @@ final class SelfTest {
         String describe() {
             return "Java " + version + " (" + vendor + "), " + arch + ", " + os + ", " + home;
         }
+    }
+
+    private static List<String> windowNatives(HostPlatform platform) {
+        return switch (platform) {
+            case WINDOWS_X64 -> List.of(
+                    "skiko-windows-x64.dll", "windows/x64/org/lwjgl/lwjgl.dll", "windows/x64/org/lwjgl/glfw/glfw.dll",
+                    "windows/x64/org/lwjgl/opengl/lwjgl_opengl.dll");
+            case MAC_ARM64 -> macNatives("arm64");
+            case MAC_X64 -> macNatives("x64");
+        };
+    }
+
+    private static List<String> macNatives(String architecture) {
+        String lwjgl = "macos/" + architecture + "/org/lwjgl/";
+        return List.of(
+                "libskiko-macos-" + architecture + ".dylib", lwjgl + "liblwjgl.dylib", lwjgl + "glfw/libglfw_async.dylib",
+                lwjgl + "opengl/liblwjgl_opengl.dylib");
     }
 
     private final PrintStream out;
@@ -132,8 +146,8 @@ final class SelfTest {
     private void checkJava(RuntimeDescription runtime) {
         if (jvm.major() != runtime.major()) {
             fail("Java version", jvm.describe() + "; FTC-Sim runs on Java " + runtime.major() + " only");
-        } else if (!(jvm.arch().equals("amd64") || jvm.arch().equals("x86_64")) || !jvm.os().toLowerCase(Locale.ROOT).startsWith("windows")) {
-            fail("Java platform", jvm.describe() + "; FTC-Sim needs 64-bit x64 Windows");
+        } else if (HostPlatform.find(jvm.os(), jvm.arch()).isEmpty()) {
+            fail("Java platform", jvm.describe() + "; FTC-Sim needs 64-bit x64 Windows or macOS");
         } else {
             ok(jvm.describe());
         }
@@ -151,8 +165,9 @@ final class SelfTest {
             return;
         }
         Path expected = installedRuntime.get();
-        if (!Files.isRegularFile(expected.resolve("bin").resolve("java.exe"))) {
-            fail("runtime folder", expected + " has no bin\\java.exe: the runtime that comes with FTC-Sim is missing or damaged");
+        Path java = Path.of("bin", machine.platform().executable("java"));
+        if (!Files.isRegularFile(expected.resolve(java))) {
+            fail("runtime folder", expected + " has no " + java + ": the runtime that comes with FTC-Sim is missing or damaged");
             return;
         }
         boolean same;
@@ -178,7 +193,7 @@ final class SelfTest {
                 missing.add(name);
             }
         }
-        for (String resource : WINDOW_NATIVES) {
+        for (String resource : windowNatives(machine.platform())) {
             if (loader.getResource(resource) == null) {
                 missing.add(resource);
             }
@@ -208,7 +223,7 @@ final class SelfTest {
                 Catalogue catalogue = awaitCatalogue(link);
                 long millis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started);
                 String command = ProcessHandle.of(pid).flatMap(handle -> handle.info().command()).orElse("");
-                if (!command.equalsIgnoreCase(RealHost.thisJava().toAbsolutePath().normalize().toString())) {
+                if (!isThisJava(command)) {
                     fail("worker", "it runs on " + command + ", not on the Java of the application");
                 } else if (catalogue.fields().isEmpty()) {
                     fail("worker", "its catalogue is empty");
@@ -223,6 +238,15 @@ final class SelfTest {
                     checkWorkerEnded(link, pid);
                 }
             }
+        }
+    }
+
+    /** Compares files, not names: a Mac names a program below a linked folder by its real path. */
+    private static boolean isThisJava(String command) {
+        try {
+            return !command.isEmpty() && Files.isSameFile(Path.of(command), RealHost.thisJava());
+        } catch (IOException | RuntimeException unreadable) {
+            return false;
         }
     }
 
@@ -322,8 +346,8 @@ final class SelfTest {
 
     private static Path unpackedLibrary(Path natives) throws IOException {
         try (Stream<Path> files = Files.walk(natives, 2)) {
-            return files.filter(file -> file.getFileName().toString().equals("joltjni.dll")).findFirst()
-                    .orElseThrow(() -> new IOException("no joltjni.dll was unpacked into " + natives));
+            return files.filter(file -> file.getFileName().toString().matches("joltjni\\.dll|libjoltjni\\.dylib")).findFirst()
+                    .orElseThrow(() -> new IOException("no joltjni library was unpacked into " + natives));
         }
     }
 

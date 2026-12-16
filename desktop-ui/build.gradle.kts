@@ -1,3 +1,4 @@
+import dev.ftcsim.build.BuildPlatform
 import org.gradle.plugins.ide.eclipse.EclipsePlugin
 import org.gradle.plugins.ide.eclipse.model.Classpath
 import org.gradle.plugins.ide.eclipse.model.EclipseModel
@@ -26,11 +27,14 @@ composeCompiler {
     stabilityConfigurationFiles.add(layout.projectDirectory.file("compose-stability.conf"))
 }
 
+val platform = BuildPlatform.of(project)
+val composeDesktop = versionCatalogs.named("libs").findLibrary("compose-desktop-${platform.id}").get()
+
 dependencies {
     implementation(project(":sim-contracts"))
     implementation(project(":platform"))
 
-    implementation(libs.compose.desktop.windows.x64)
+    implementation(composeDesktop)
     implementation(libs.compose.material3)
     implementation(libs.compose.icons.core)
     implementation(libs.coroutines.swing)
@@ -39,15 +43,15 @@ dependencies {
     implementation(libs.lwjgl.core)
     implementation(libs.lwjgl.glfw)
     implementation(libs.lwjgl.opengl)
-    runtimeOnly(variantOf(libs.lwjgl.core) { classifier("natives-windows") })
-    runtimeOnly(variantOf(libs.lwjgl.glfw) { classifier("natives-windows") })
-    runtimeOnly(variantOf(libs.lwjgl.opengl) { classifier("natives-windows") })
+    runtimeOnly(variantOf(libs.lwjgl.core) { classifier(platform.lwjglNatives) })
+    runtimeOnly(variantOf(libs.lwjgl.glfw) { classifier(platform.lwjglNatives) })
+    runtimeOnly(variantOf(libs.lwjgl.opengl) { classifier(platform.lwjglNatives) })
 
     // The fake host and its simulator: test-only, so the shipped window carries none of it.
     testFixturesImplementation(project(":sim-contracts"))
     testFixturesImplementation(project(":platform"))
     // The window's classes carry Compose types in their signatures, and the Compose compiler runs on every Kotlin source set.
-    testFixturesImplementation(libs.compose.desktop.windows.x64)
+    testFixturesImplementation(composeDesktop)
 
     testImplementation(libs.compose.ui.test)
 }

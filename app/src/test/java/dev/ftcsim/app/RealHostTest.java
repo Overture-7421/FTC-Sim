@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.ftcsim.contracts.host.HostPlatform;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -30,7 +31,7 @@ class RealHostTest {
     void theWorkerRunsOnTheVeryJavaThatRunsTheApplicationAndTheLocaleAndTimeZoneAreFixed() {
         Path java = RealHost.thisJava();
 
-        assertEquals(Path.of(System.getProperty("java.home")).resolve("bin").resolve("java.exe"), java);
+        assertEquals(Path.of(System.getProperty("java.home")).resolve("bin").resolve(HostPlatform.current().executable("java")), java);
         assertTrue(Files.isRegularFile(java), java.toString());
         assertTrue(RealHost.WORKER_JVM_ARGUMENTS.containsAll(List.of("-Duser.language=en", "-Duser.country=US", "-Duser.timezone=UTC")));
     }

@@ -26,7 +26,12 @@ androidJson = "0.0.20131108.vaadin1"
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }
 junit-jupiter = { module = "org.junit.jupiter:junit-jupiter" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
-jolt-jni = { module = "com.github.stephengold:jolt-jni-Windows64", version.ref = "joltJni" }
+# One alias per platform, ending in the id of dev.ftcsim.build.BuildPlatform, which picks among them.
+jolt-jni-windows-x64 = { module = "com.github.stephengold:jolt-jni-Windows64", version.ref = "joltJni" }
+jolt-jni-mac-arm64 = { module = "com.github.stephengold:jolt-jni-MacOSX_ARM64", version.ref = "joltJni" }
+jolt-jni-mac-x64 = { module = "com.github.stephengold:jolt-jni-MacOSX64", version.ref = "joltJni" }
+compose-desktop-mac-arm64 = { module = "org.jetbrains.compose.desktop:desktop-jvm-macos-arm64", version.ref = "composeMultiplatform" }
+compose-desktop-mac-x64 = { module = "org.jetbrains.compose.desktop:desktop-jvm-macos-x64", version.ref = "composeMultiplatform" }
 compose-desktop-windows-x64 = { module = "org.jetbrains.compose.desktop:desktop-jvm-windows-x64", version.ref = "composeMultiplatform" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "composeMaterial3" }
 compose-icons-core = { module = "org.jetbrains.compose.material:material-icons-core", version.ref = "composeIconsCore" }

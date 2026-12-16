@@ -73,7 +73,7 @@ public record AppClasspath(List<Path> worker, List<Path> robot) {
     }
 
     /** The jar this class was loaded from, or null when it was not loaded from a jar file. */
-    static Path applicationJar() {
+    public static Path applicationJar() {
         try {
             CodeSource source = AppClasspath.class.getProtectionDomain().getCodeSource();
             return source == null ? null : Path.of(source.getLocation().toURI());
