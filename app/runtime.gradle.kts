@@ -64,6 +64,8 @@ abstract class LinkRuntime : DefaultTask() {
         }
         val launchers = if (mac.get()) listOf("java") else listOf("java.exe", "javaw.exe")
         check(launchers.all { output.resolve("bin/$it").isFile }) { "jlink made no runtime in $output" }
+        // jlink makes the licence texts read-only, and on a Mac a read-only copy cannot be replaced when the distribution is built again.
+        output.walk().filter { it.isFile && !it.canWrite() }.forEach { check(it.setWritable(true)) { "$it stays read-only" } }
     }
 }
 
