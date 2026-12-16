@@ -3,6 +3,7 @@ package dev.ftcsim.app.update;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.ftcsim.contracts.host.HostPlatform;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -62,5 +63,19 @@ class ReleaseFilesTest {
         assertTrue(workflow.contains("git ls-remote --tags origin"), "a version that already has a tag is refused before anything is built");
         assertTrue(workflow.contains("'--target', $env:GITHUB_SHA"), "the release creates its tag on the commit it was built from");
         assertTrue(workflow.contains("contents: write"), "to create the release");
+        assertTrue(workflow.contains("- name: Publish the release\n        if: inputs.publish\n") || workflow.contains("- name: Publish the release\r\n        if: inputs.publish\r\n"),
+                "a dry run publishes nothing");
+    }
+
+    @Test
+    void theWorkflowBuildsAndTriesAnApplicationForEachKindOfMacUnderTheNameItsUpdaterLooksFor() throws IOException {
+        String workflow = read("ftcsim.releaseWorkflow");
+
+        assertTrue(workflow.contains("ZIP: FTC-Sim-${{ needs.version.outputs.version }}-mac-${{ matrix.processor }}.zip"), "the zip's name");
+        assertTrue(workflow.contains("processor: arm64") && MacUpdate.zipName(HostPlatform.MAC_ARM64).matcher("FTC-Sim-1.2.3-mac-arm64.zip").matches());
+        assertTrue(workflow.contains("processor: x64") && MacUpdate.zipName(HostPlatform.MAC_X64).matcher("FTC-Sim-1.2.3-mac-x64.zip").matches());
+        assertTrue(workflow.contains("FTC-Sim.app/Contents/MacOS/FTC-Sim\" --self-test"), "the application is tried before it is handed on");
+        int fetched = workflow.indexOf("Fetch the Mac applications");
+        assertTrue(fetched > 0 && fetched < workflow.indexOf("Collect the files of the release"), "the checksums cover the Mac zips");
     }
 }

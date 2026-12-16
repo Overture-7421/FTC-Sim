@@ -31,12 +31,12 @@ A downloaded, unsigned application is blocked once: try to open it, then System 
 | `FTC-Sim.app` and its zip, made by `jpackage`, signed ad hoc | `app/mac-app.gradle.kts`, applied on a Mac only |
 | Updating: fetch the zip for this processor, check it, swap the application after the window closed | `MacUpdate`, `replace-mac-app.sh` (`app`) |
 
-The update goes through the same `GitHubUpdater` as on Windows ([updates.md](updates.md)), checksum included. It looks for `FTC-Sim-<version>-mac-arm64.zip` or `FTC-Sim-<version>-mac-x64.zip` in the release. **The release workflow does not build these yet**, so a Mac is offered no update until it does. A failed swap keeps the old application; `updates/update.log` says why.
+The update goes through the same `GitHubUpdater` as on Windows ([updates.md](updates.md)), checksum included. It looks for `FTC-Sim-<version>-mac-arm64.zip` or `FTC-Sim-<version>-mac-x64.zip` in the release. The release workflow builds them when *include_mac* is ticked, and only then is a Mac offered that version; a dry run (*publish* off) builds them without releasing anything. A failed swap keeps the old application; `updates/update.log` says why.
 
 `-Pftcsim.platform=mac-arm64` (or `mac-x64`) on a Windows PC checks that the Mac libraries resolve, compile and have licence notices. Do not run or package such a build there.
 
 ## Not verified
 
 - Anything on a real Mac: the window, the 3D viewport, controllers, how smooth frames are without the high-resolution timer, importing and running a project.
-- `jpackage`, the ad-hoc signature, Gatekeeper's questions, and the update from a real release.
+- The Mac part of the release workflow, `jpackage`, the ad-hoc signature, Gatekeeper's questions, and the update from a real release.
 - The test suite on a Mac. Tests of Windows paths, `FTC-Sim.cmd` and its folder are skipped there; `MacUpdateTest` runs the swap script only there. On Windows the script was tried by hand with stand-ins for `ditto` and `open`.
