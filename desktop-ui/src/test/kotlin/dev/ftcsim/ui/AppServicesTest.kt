@@ -118,11 +118,21 @@ class AppServicesTest {
         opener.failure = IOException("no worker")
         val services = services()
         services.awaitLink { it is LinkState.Unavailable }
+        // Asking for the session tries again by itself. That try is held back, so that pressing "Try again" meanwhile,
+        // however often, is seen not to make a third.
+        val gate = CountDownLatch(1)
+        opener.gate = gate
+        opener.failure = null
         services.openSession(Fixtures.request(seed = 8L))
         assertEquals(Connection.OPENING, services.session.session.value.connection)
 
-        opener.failure = null
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_SECONDS)
+        while (opener.attempts.get() < 2 && System.nanoTime() < deadline) {
+            services.reconnect()
+            Thread.onSpinWait()
+        }
         services.reconnect()
+        gate.countDown()
         services.awaitLink { it == LinkState.Connected }
 
         assertEquals(8L, opener.links.single().stub.requests.single().seed())
