@@ -18,9 +18,11 @@ final class DriverStation {
     private final SimulationKernel kernel;
     private final RobotHost host;
 
+    /** The controller has just booted, which started the thread of its idle OpMode: a press must not come before that thread is there. */
     DriverStation(SimulationKernel kernel, RobotHost host) {
         this.kernel = kernel;
         this.host = host;
+        kernel.settleRobot(SETTLE_MILLIS);
     }
 
     List<OpModeDescriptor> opModes() {
@@ -46,6 +48,10 @@ final class DriverStation {
     }
 
     void stop() {
-        kernel.runAsEvent(host::stop);
+        kernel.runAsEvent(() -> {
+            host.stop();
+            // The idle OpMode has a thread again, and the next Init can follow at this very instant, as in a timed match.
+            kernel.settleRobot(SETTLE_MILLIS);
+        });
     }
 }

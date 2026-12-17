@@ -57,6 +57,7 @@ final class VirtualSession implements AutoCloseable {
                 kernel.hooks(),
                 new RobotEnvironment(wire.apply(environment.hubs()), environment.directory(), environment.cameras()));
         host = world.host();
+        kernel.settleRobot(10_000);
         kernel.schedule(EVENT_LOOP_PERIOD_NANOS, this::eventLoopPass);
     }
 
@@ -110,7 +111,10 @@ final class VirtualSession implements AutoCloseable {
     }
 
     void stop() {
-        kernel.runAsEvent(host::stop);
+        kernel.runAsEvent(() -> {
+            host.stop();
+            kernel.settleRobot(10_000);
+        });
     }
 
     void hold(GamepadState firstGamepad, GamepadState secondGamepad) {
