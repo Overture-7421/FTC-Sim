@@ -58,6 +58,8 @@ class DistributionEndToEndTest {
     static void installTheDistributionTwiceAsAFolderWithSpaces() throws IOException {
         String folder = System.getProperty("ftcsim.dist");
         assumeTrue(folder != null, "run through Gradle, which builds the distribution and names it in ftcsim.dist");
+        // The temp folder can be given by a shortened name (RUNNER~1), and the application says its full one.
+        root = root.toRealPath();
         real = copyTree(Path.of(folder), root.resolve("Some Földer").resolve("FTC-Sim Zoë 1"));
         tiny = copyTree(Path.of(folder), root.resolve("Some Földer").resolve("FTC-Sim Zoë 2"));
         replaceApplicationWithTinyProgram(tiny.resolve("lib").resolve("app.jar"));
