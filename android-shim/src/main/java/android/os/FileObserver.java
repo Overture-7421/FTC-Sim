@@ -14,7 +14,8 @@ import java.nio.file.WatchService;
  * Reports changes to a directory's entries or to a single file, from a watcher thread. Android builds this on
  * inotify; the desktop's watch service offers fewer event kinds, so only {@link #CREATE}, {@link #DELETE},
  * {@link #MODIFY} and {@link #DELETE_SELF} are ever delivered. As with inotify, a path that does not exist cannot
- * be watched, and watching it silently does nothing.
+ * be watched, and watching it silently does nothing. On a Mac the watch service looks every few seconds, so events come
+ * late and a file that is created and deleted between two looks is never reported.
  */
 public abstract class FileObserver {
     public static final int ACCESS = 0x00000001;

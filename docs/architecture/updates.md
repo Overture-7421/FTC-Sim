@@ -4,15 +4,20 @@ How a release of FTC-Sim is made and installed, and how an installed FTC-Sim fin
 
 ## What a release holds
 
-A GitHub release (tag `v1.2.3`) has three files, made by `.github/workflows/release.yml`:
+A GitHub release (tag `v1.2.3`) has these files, made by `.github/workflows/release.yml`:
 
 | File | What |
 |---|---|
 | `FTC-Sim-<version>-Setup.exe` | The installer (Inno Setup 6, `app/installer/FTC-Sim.iss`): the distribution folder for one Windows user, with shortcuts and an uninstaller. |
 | `FTC-Sim-<version>.zip` | `app/build/dist/FTC-Sim.zip` renamed: the folder to unzip and run, as before. |
-| `SHA256SUMS.txt` | `<sha256>  <name>` lines for the two files above, as `sha256sum` writes them. |
+| `FTC-Sim-<version>-mac-arm64.zip`, `-mac-x64.zip` | Only with *include_mac*: `FTC-Sim.app` for Apple Silicon and Intel Macs ([macos.md](macos.md)). |
+| `SHA256SUMS.txt` | `<sha256>  <name>` lines for the other files, as `sha256sum` writes them. |
 
-**Making one.** On GitHub: Actions, *Release*, Run workflow, give a version (`1.2.3`; `1.3.0-rc.1` is published as a pre-release, which installed copies never offer) and leave *Run the whole test suite first* on. That is the only way a release is made: the workflow **creates the tag `v<version>` and the release together**, on the commit it runs on, and a tag pushed by hand makes nothing. It refuses to run anywhere but the default branch, and refuses a version whose tag already exists, before building anything. On a Windows runner it then: runs `check` (unless switched off), builds `:app:dist -PappVersion=<version>`, runs the distribution's `--self-test`, installs Inno Setup (`choco`), compiles the installer, **installs it silently into a temp folder, runs the installed program's `--self-test` and uninstalls it**, writes the checksums and creates the release with the GitHub CLI. Nothing is tagged or published when any step fails. The version is given to Gradle as `-PappVersion` and ends up in `version.properties` inside `app.jar`; every other build is `0.0.0-dev`.
+**Making one.** On GitHub: Actions, *Release*, Run workflow, give a version (`1.2.3`; `1.3.0-rc.1` is published as a pre-release, which installed copies never offer) and leave *Run the whole test suite* on. That is the only way a release is made: the workflow **creates the tag `v<version>` and the release together**, on the commit it runs on, and a tag pushed by hand makes nothing. It refuses to run anywhere but the default branch, and refuses a version whose tag already exists, before building anything. On a Windows runner it then: runs `check` (unless switched off), builds `:app:dist -PappVersion=<version>`, runs the distribution's `--self-test`, installs Inno Setup (`choco`), compiles the installer, **installs it silently into a temp folder, runs the installed program's `--self-test` and uninstalls it**, writes the checksums and creates the release with the GitHub CLI. Nothing is tagged or published when any step fails. The version is given to Gradle as `-PappVersion` and ends up in `version.properties` inside `app.jar`; every other build is `0.0.0-dev`.
+
+**For Macs.** *include_mac* (off unless ticked) builds `FTC-Sim.app` on an Apple Silicon and an Intel runner, unpacks each zip, checks its signature, runs its `--self-test` and then the whole test suite (unless switched off). The zip is kept with the run before the tests, and the test reports when something fails. A Mac build or test that fails stops the release; without the option, Macs are not offered that version.
+
+**Dry run.** With *publish* off the workflow runs on any branch, does everything but make the tag and the release, and keeps the files with the run (Actions, the run, Artifacts) for someone to try.
 
 ## The installer
 

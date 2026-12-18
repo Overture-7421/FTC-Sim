@@ -43,7 +43,8 @@ public final class ProjectSnapshot {
     public static Copy create(Path original, Path directory, ImportProgress progress) throws IOException {
         Path source = original.toRealPath();
         Path target = directory.toAbsolutePath().normalize();
-        if (target.startsWith(source) || source.startsWith(target)) {
+        Path reached = withoutLinks(target);
+        if (reached.startsWith(source) || source.startsWith(reached)) {
             throw new ImportException(
                     Failure.INVALID_REQUEST,
                     "The workspace " + target + " and the project " + source + " must be separate folders, "
@@ -76,6 +77,15 @@ public final class ProjectSnapshot {
         });
         progress.message("Copied " + hashes.size() + " files (" + bytes[0] / 1024 + " KiB) to " + target);
         return new Copy(target, new SourceManifest(hashes), links);
+    }
+
+    /** Where a path that need not exist yet leads: the part of it that exists is followed through its links. */
+    private static Path withoutLinks(Path path) throws IOException {
+        Path existing = path;
+        while (existing.getParent() != null && !Files.exists(existing)) {
+            existing = existing.getParent();
+        }
+        return Files.exists(existing) ? existing.toRealPath().resolve(existing.relativize(path)) : path;
     }
 
     /** Removes the copy of an earlier import except for what build tools left behind. */

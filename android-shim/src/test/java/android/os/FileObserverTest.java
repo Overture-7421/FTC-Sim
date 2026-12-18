@@ -1,5 +1,6 @@
 package android.os;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.fail;
 
@@ -66,12 +67,13 @@ class FileObserverTest {
 
     @Test
     void onlyEventsInTheMaskAreDelivered() throws Exception {
+        Path file = Files.writeString(folder.resolve("data.txt"), "one");
         FileObserver observer = observe(folder, FileObserver.DELETE);
         observer.startWatching();
         try {
-            Path file = Files.writeString(folder.resolve("data.txt"), "one");
+            Files.writeString(folder.resolve("new.txt"), "one");
             Files.delete(file);
-            awaitEvent("DELETE data.txt");
+            assertEquals("DELETE data.txt", events.poll(PATIENCE_MS, TimeUnit.MILLISECONDS));
             assertNull(events.poll(200, TimeUnit.MILLISECONDS));
         } finally {
             observer.stopWatching();

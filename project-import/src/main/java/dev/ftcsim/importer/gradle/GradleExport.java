@@ -1,5 +1,6 @@
 package dev.ftcsim.importer.gradle;
 
+import dev.ftcsim.contracts.host.HostPlatform;
 import dev.ftcsim.importer.ImportException;
 import dev.ftcsim.importer.ImportException.Failure;
 import dev.ftcsim.importer.ImportProgress;
@@ -45,11 +46,12 @@ public final class GradleExport {
                     "The project has no Gradle wrapper (" + WRAPPER_JAR + "), which is how it is built. Open the project in "
                             + "Android Studio once, or run 'gradle wrapper' in it, and import again.");
         }
-        Path bin = settings.jdkHome().resolve("bin");
-        if (!Files.isRegularFile(bin.resolve("java.exe")) || !Files.isRegularFile(bin.resolve("javac.exe"))) {
+        Path java = program(settings, "java");
+        Path javac = program(settings, "javac");
+        if (!Files.isRegularFile(java) || !Files.isRegularFile(javac)) {
             throw new ImportException(
                     Failure.INVALID_REQUEST,
-                    settings.jdkHome() + " is not a JDK: it has no bin\\java.exe and bin\\javac.exe. Give the folder of a JDK "
+                    settings.jdkHome() + " is not a JDK: it lacks " + java + " or " + javac + ". Give the folder of a JDK "
                             + "17 or 21, not of a JRE.");
         }
         if (!Files.isDirectory(settings.androidSdk())) {
@@ -71,7 +73,7 @@ public final class GradleExport {
             throws IOException {
         check(projectDirectory, settings);
         Path wrapperJar = projectDirectory.resolve(WRAPPER_JAR);
-        Path java = settings.jdkHome().resolve("bin").resolve("java.exe");
+        Path java = program(settings, "java");
         Files.createDirectories(workDirectory);
         Path script = workDirectory.resolve(INIT_SCRIPT);
         try (InputStream in = GradleExport.class.getResourceAsStream(INIT_SCRIPT)) {
@@ -100,6 +102,10 @@ public final class GradleExport {
                     logFile);
         }
         return ExportedProject.parse(Files.readAllLines(exportFile, StandardCharsets.UTF_8));
+    }
+
+    private static Path program(GradleSettings settings, String name) {
+        return settings.jdkHome().resolve("bin").resolve(HostPlatform.current().executable(name));
     }
 
     private static List<String> command(Path java, Path wrapperJar, Path script, Path exportFile, GradleSettings settings) {

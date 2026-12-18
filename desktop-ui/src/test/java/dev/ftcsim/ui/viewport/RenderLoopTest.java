@@ -30,13 +30,16 @@ class RenderLoopTest {
     private static final class StepPacer implements FramePacer, AutoCloseable {
         private final Semaphore turns = new Semaphore(0);
         private final Semaphore waiting = new Semaphore(0);
+        private volatile boolean released;
         final AtomicInteger closes = new AtomicInteger();
         volatile Thread closedBy;
 
         @Override
         public long awaitNextFrame() {
             waiting.release();
-            turns.acquireUninterruptibly();
+            if (!released) {
+                turns.acquireUninterruptibly();
+            }
             return 0L;
         }
 
@@ -59,9 +62,10 @@ class RenderLoopTest {
             }
         }
 
-        /** Lets a loop that is waiting for a turn run to its end. */
+        /** Lets the loop run to its end, however many frames it draws before it is told to stop. */
         void release() {
-            turns.release(1_000);
+            released = true;
+            turns.release();
         }
     }
 

@@ -17,12 +17,15 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
 /**
  * What the self test says when something is wrong. That everything is right is shown by the test that runs it on the real
  * distribution; here the failures are provoked, and none of them may touch the user's folders or leave a process behind.
  */
+@EnabledOnOs(OS.WINDOWS)
 class SelfTestTest {
 
     private static final List<String> OPTIONS = List.of("--enable-native-access=ALL-UNNAMED", "--sun-misc-unsafe-memory-access=allow");
@@ -100,13 +103,15 @@ class SelfTestTest {
     }
 
     @Test
-    void aJavaThatIsNotX64WindowsFailsAndALaunchOptionThatWasNotPassedIsNamed() {
+    void aJavaOfAnotherKindOfComputerFailsAndALaunchOptionThatWasNotPassedIsNamed() {
         Outcome arm = run(jvm(25, "aarch64", "Windows 11", OPTIONS), noClasspath());
         Outcome linux = run(jvm(25, "amd64", "Linux", OPTIONS), noClasspath());
+        Outcome mac = run(jvm(25, "aarch64", "Mac OS X", OPTIONS), noClasspath());
         Outcome bare = run(jvm(25, "amd64", "Windows 11", List.of("--enable-native-access=ALL-UNNAMED")), noClasspath());
 
         assertTrue(arm.output().contains("FAIL  Java platform: ") && arm.output().contains("needs 64-bit x64 Windows"), arm.output());
         assertTrue(linux.output().contains("FAIL  Java platform: "), linux.output());
+        assertFalse(mac.output().contains("FAIL  Java platform: "), mac.output());
         assertTrue(bare.output().contains("FAIL  Java options: the launcher did not pass --sun-misc-unsafe-memory-access=allow"), bare.output());
         assertFalse(bare.output().contains("did not pass --enable-native-access"), "only what is missing is named: " + bare.output());
     }

@@ -1,19 +1,13 @@
 package dev.ftcsim.ui.settings
 
+import dev.ftcsim.contracts.host.HostPlatform
 import java.nio.file.Path
-import java.nio.file.Paths
 
-/** Where the application keeps what belongs to one Windows user. */
+/** Where the application keeps what belongs to one user of the computer. */
 object UserDirectories {
     private const val APP_FOLDER = "FTC-Sim"
 
-    /** The folder the launcher keeps its caches in as well: `%LOCALAPPDATA%\FTC-Sim`. */
-    fun appData(localAppData: String? = System.getenv("LOCALAPPDATA"), userHome: String? = System.getProperty("user.home")): Path? {
-        val base = localAppData?.takeIf { it.isNotBlank() }?.let { Paths.get(it) }
-            ?: userHome?.takeIf { it.isNotBlank() }?.let { Paths.get(it, "AppData", "Local") }
-        return base?.resolve(APP_FOLDER)
-    }
-
-    /** The file the user interface's settings are saved in, or null when the user has no folder to keep it in. */
-    fun uiSettingsFile(appData: Path? = appData()): Path? = appData?.resolve("config")?.resolve("ui.properties")
+    /** The file the user interface's settings are saved in, below the folder the application keeps its caches in. */
+    fun uiSettingsFile(): Path =
+        HostPlatform.current().userData(System::getenv).resolve(APP_FOLDER).resolve("config").resolve("ui.properties")
 }

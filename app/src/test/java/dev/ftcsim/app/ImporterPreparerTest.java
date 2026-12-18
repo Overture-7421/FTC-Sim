@@ -36,6 +36,8 @@ import java.util.stream.Stream;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -120,7 +122,7 @@ class ImporterPreparerTest {
         Path shim = Files.writeString(root.resolve("android-shim.jar"), "jar");
         Path adapters = Files.writeString(root.resolve("sdk-common.jar"), "jar");
         ownJars = new AppClasspath(List.of(shim), List.of(shim, adapters));
-        preparer = new ImporterPreparer(folders, pc.machine(), JdkPatterns::bundled, () -> ownJars, (request, progress) -> {
+        preparer = new ImporterPreparer(folders, pc.machine(), () -> JdkPatterns.bundled(pc.machine().platform()), () -> ownJars, (request, progress) -> {
             builds.incrementAndGet();
             lastRequest = request;
             return build.run(request, progress);
@@ -302,6 +304,7 @@ class ImporterPreparerTest {
     }
 
     @Test
+    @EnabledOnOs(value = OS.WINDOWS, disabledReason = "only Windows keeps a folder while a file in it is open")
     void aProgramThatASessionStillHasOpenStaysUntilTheNextTimeAndIsThenRemoved() throws Exception {
         Prepared first = prepareVersion(1);
         prepareVersion(2);

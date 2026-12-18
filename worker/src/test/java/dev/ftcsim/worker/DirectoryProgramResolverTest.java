@@ -90,9 +90,9 @@ class DirectoryProgramResolverTest {
         assertTrue(message().contains("line 3") && message().contains("a second time"), message());
         properties(valid, "program classes");
         assertTrue(message().contains("line 2") && message().contains("is not 'key=value'"), message());
-        properties(valid, "program=classes;nowhere;also-nowhere");
+        properties(valid, String.join(File.pathSeparator, "program=classes", "nowhere", "also-nowhere"));
         assertTrue(message().contains("2 entries that do not exist") && message().contains("nowhere"), message());
-        properties(valid, "program=;");
+        properties(valid, "program=" + File.pathSeparator);
         assertTrue(message().contains("lists no class path entries"), message());
         entry("other");
         properties(valid, "program=other");

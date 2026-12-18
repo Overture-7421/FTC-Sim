@@ -32,6 +32,9 @@ abstract class LinkRuntime : DefaultTask() {
     @get:Input
     abstract val major: Property<Int>
 
+    @get:Input
+    abstract val mac: Property<Boolean>
+
     @get:OutputDirectory
     abstract val image: DirectoryProperty
 
@@ -41,7 +44,7 @@ abstract class LinkRuntime : DefaultTask() {
     @TaskAction
     fun link() {
         val jdkHome = jdkRelease.get().asFile.parentFile
-        val jlink = jdkHome.resolve("bin/jlink.exe")
+        val jlink = jdkHome.resolve(if (mac.get()) "bin/jlink" else "bin/jlink.exe")
         check(jlink.isFile) { "$jlink is missing: the runtime is made with the jlink of a JDK, and $jdkHome is not one." }
         val version = jdkRelease.get().asFile.readLines().firstNotNullOfOrNull { Regex("""JAVA_VERSION="(\d+)[^"]*"""").matchEntire(it)?.groupValues?.get(1) }
         check(version?.toInt() == major.get()) {
@@ -59,7 +62,10 @@ abstract class LinkRuntime : DefaultTask() {
                 "--strip-debug", "--no-header-files", "--no-man-pages", "--compress", "zip-6",
             )
         }
-        check(output.resolve("bin/java.exe").isFile && output.resolve("bin/javaw.exe").isFile) { "jlink made no runtime in $output" }
+        val launchers = if (mac.get()) listOf("java") else listOf("java.exe", "javaw.exe")
+        check(launchers.all { output.resolve("bin/$it").isFile }) { "jlink made no runtime in $output" }
+        // jlink makes the licence texts read-only, and on a Mac a read-only copy cannot be replaced when the distribution is built again.
+        output.walk().filter { it.isFile && !it.canWrite() }.forEach { check(it.setWritable(true)) { "$it stays read-only" } }
     }
 }
 
@@ -73,6 +79,7 @@ val runtimeJdkRelease: Provider<RegularFile> = layout.file(runtimeJdkHome.map { 
 
 // The JDK's own release file says who made it and which build it is; the licence notices name both.
 extra["runtimeJdkRelease"] = runtimeJdkRelease
+extra["runtimeJdkHome"] = runtimeJdkHome
 
 val runtimeImage = tasks.register<LinkRuntime>("runtimeImage") {
     group = "distribution"
@@ -81,5 +88,6 @@ val runtimeImage = tasks.register<LinkRuntime>("runtimeImage") {
     jdkRelease.set(runtimeJdkRelease)
     modules.set(runtimeModules)
     major.set(jdkMajor)
+    mac.set(project.extra["hostIsMac"] as Boolean)
     image.set(layout.buildDirectory.dir("dist-parts/runtime"))
 }

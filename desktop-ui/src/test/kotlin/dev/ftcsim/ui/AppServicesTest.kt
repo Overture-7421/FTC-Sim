@@ -1,5 +1,6 @@
 package dev.ftcsim.ui
 
+import dev.ftcsim.contracts.session.SessionRequest
 import dev.ftcsim.contracts.session.SimulatorLink
 import dev.ftcsim.ui.host.AppHost
 import dev.ftcsim.ui.host.FakeAppHost
@@ -59,6 +60,18 @@ class AppServicesTest {
     /** A link that records what it is asked, and lets a test wait for it to be closed. */
     private class LatchLink(val stub: StubLink = StubLink()) : SimulatorLink by stub {
         val closed = CountDownLatch(1)
+        private val asked = CountDownLatch(1)
+
+        override fun open(request: SessionRequest) {
+            stub.open(request)
+            asked.countDown()
+        }
+
+        /** What was asked of the link once a session was, which comes a moment after the link counts as connected. */
+        fun onceAsked(): StubLink {
+            assertTrue(asked.await(WAIT_SECONDS, TimeUnit.SECONDS), "no session was asked for on this link")
+            return stub
+        }
 
         override fun close() {
             stub.close()
@@ -118,14 +131,24 @@ class AppServicesTest {
         opener.failure = IOException("no worker")
         val services = services()
         services.awaitLink { it is LinkState.Unavailable }
+        // Asking for the session tries again by itself. That try is held back, so that pressing "Try again" meanwhile,
+        // however often, is seen not to make a third.
+        val gate = CountDownLatch(1)
+        opener.gate = gate
+        opener.failure = null
         services.openSession(Fixtures.request(seed = 8L))
         assertEquals(Connection.OPENING, services.session.session.value.connection)
 
-        opener.failure = null
+        val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(WAIT_SECONDS)
+        while (opener.attempts.get() < 2 && System.nanoTime() < deadline) {
+            services.reconnect()
+            Thread.onSpinWait()
+        }
         services.reconnect()
+        gate.countDown()
         services.awaitLink { it == LinkState.Connected }
 
-        assertEquals(8L, opener.links.single().stub.requests.single().seed())
+        assertEquals(8L, opener.links.single().onceAsked().requests.single().seed())
         assertEquals(2, opener.attempts.get())
     }
 
@@ -140,7 +163,7 @@ class AppServicesTest {
         opener.gate!!.countDown()
         services.awaitLink { it == LinkState.Connected }
 
-        assertEquals(listOf("addListener", "open"), opener.links.single().stub.calls)
+        assertEquals(listOf("addListener", "open"), opener.links.single().onceAsked().calls)
     }
 
     @Test
@@ -157,7 +180,7 @@ class AppServicesTest {
 
         assertTrue(first.closed.await(WAIT_SECONDS, TimeUnit.SECONDS), "a link that failed is closed, not reused")
         assertEquals(2, opener.links.size)
-        assertEquals(4L, opener.links[1].stub.requests.single().seed())
+        assertEquals(4L, opener.links[1].onceAsked().requests.single().seed())
         assertEquals(Connection.OPENING, services.session.session.value.connection)
     }
 
@@ -240,7 +263,7 @@ class AppServicesTest {
 
         assertTrue(first.closed.await(WAIT_SECONDS, TimeUnit.SECONDS), "the worker that held the old world is closed")
         assertEquals(listOf(1L), first.stub.requests.map { it.seed() })
-        assertEquals(listOf(2L), opener.links[1].stub.requests.map { it.seed() })
+        assertEquals(listOf(2L), opener.links[1].onceAsked().requests.map { it.seed() })
     }
 
     @Test
@@ -250,7 +273,7 @@ class AppServicesTest {
 
         services.openSession(Fixtures.request(seed = 1L))
 
-        assertEquals(listOf(1L), opener.links.single().stub.requests.map { it.seed() })
+        assertEquals(listOf(1L), opener.links.single().onceAsked().requests.map { it.seed() })
         assertEquals(1, opener.attempts.get())
     }
 
@@ -266,7 +289,7 @@ class AppServicesTest {
         services.awaitLink { it == LinkState.Connected && opener.links.size == 2 }
 
         assertTrue(first.closed.await(WAIT_SECONDS, TimeUnit.SECONDS), "the link that failed is closed")
-        assertEquals(listOf(2L), opener.links[1].stub.requests.map { it.seed() })
+        assertEquals(listOf(2L), opener.links[1].onceAsked().requests.map { it.seed() })
     }
 
     @Test
@@ -279,7 +302,7 @@ class AppServicesTest {
         services.openSession(Fixtures.request(seed = 6L))
         services.awaitLink { it == LinkState.Connected }
 
-        assertEquals(6L, opener.links.single().stub.requests.single().seed())
+        assertEquals(6L, opener.links.single().onceAsked().requests.single().seed())
     }
 
     private companion object {

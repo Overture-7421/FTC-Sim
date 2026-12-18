@@ -1,8 +1,11 @@
+import dev.ftcsim.build.BuildPlatform
 import org.gradle.process.CommandLineArgumentProvider
 
 plugins {
     id("ftcsim.java-conventions")
 }
+
+val joltJni = versionCatalogs.named("libs").findLibrary("jolt-jni-${BuildPlatform.of(project).id}").get()
 
 val debugNatives by configurations.creating {
     isCanBeConsumed = false
@@ -11,12 +14,12 @@ val debugNatives by configurations.creating {
 
 dependencies {
     api(project(":sim-contracts"))
-    implementation(libs.jolt.jni)
-    runtimeOnly(variantOf(libs.jolt.jni) { classifier("ReleaseSp") })
-    debugNatives(variantOf(libs.jolt.jni) { classifier("DebugSp") })
+    implementation(joltJni)
+    runtimeOnly(variantOf(joltJni) { classifier("ReleaseSp") })
+    debugNatives(variantOf(joltJni) { classifier("DebugSp") })
 }
 
-// The DLL is extracted below build/ so that no test or benchmark writes outside the project.
+// The native library is extracted below build/ so that no test or benchmark writes outside the project.
 val joltNativeDirectory = layout.buildDirectory.dir("jolt-natives")
 
 val joltJvmArguments = CommandLineArgumentProvider {

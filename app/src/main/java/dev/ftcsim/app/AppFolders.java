@@ -8,8 +8,8 @@ import java.util.HexFormat;
 import java.util.Locale;
 
 /**
- * The folders FTC-Sim keeps for one Windows user, under {@code %LOCALAPPDATA%\FTC-Sim}, and the rules for naming what
- * goes in them. Nothing here touches the disk; whoever writes creates the folders.
+ * The folders FTC-Sim keeps for one user, under {@code %LOCALAPPDATA%\FTC-Sim} (on a Mac
+ * {@code ~/Library/Application Support/FTC-Sim}), and the rules for naming what goes in them. Nothing here touches the disk; whoever writes creates the folders.
  *
  * <pre>
  * natives\                          the physics engine's native library, unpacked by the worker once per version
@@ -36,9 +36,9 @@ public final class AppFolders {
         this.base = base.toAbsolutePath().normalize();
     }
 
-    /** {@code %LOCALAPPDATA%\FTC-Sim} of the computer. */
+    /** {@code FTC-Sim} in the folder the computer keeps its user's data in. */
     public static AppFolders forThisUser(Machine machine) {
-        return new AppFolders(machine.localAppData().resolve("FTC-Sim"));
+        return new AppFolders(machine.userData().resolve("FTC-Sim"));
     }
 
     public Path base() {

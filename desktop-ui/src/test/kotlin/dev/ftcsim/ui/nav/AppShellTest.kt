@@ -6,7 +6,10 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.test.ComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsEnabled
@@ -28,12 +31,13 @@ import org.junit.jupiter.api.Test
 class AppShellTest {
     private val navigator = Navigator()
 
-    private fun ComposeUiTest.show() = setContent {
+    private fun ComposeUiTest.show(mac: Boolean = false) = setContent {
         FtcSimTheme(darkTheme = true) {
-            AppShell(navigator) { destination ->
+            AppShell(navigator, mac = mac) { destination ->
                 Column {
                     Text("Screen: ${destination.label}")
                     Button(onClick = {}) { Text("Content button") }
+                    Button(onClick = {}, Modifier.onKeyEvent { it.key == Key.DirectionLeft }) { Text("Uses Left itself") }
                 }
             }
         }
@@ -95,6 +99,41 @@ class AppShellTest {
             assertEquals(destination, navigator.state.value.current)
             onNodeWithText("Screen: ${destination.label}").assertExists()
         }
+    }
+
+    @Test
+    fun onAMacCmdIsTheKeyAndCtrlAndOptionAreLeftToTheSystem() = runComposeUiTest {
+        show(mac = true)
+        fun press(modifier: Key, key: Key): Destination {
+            onNodeWithText("Content button").requestFocus()
+            onNodeWithText("Content button").performKeyInput {
+                keyDown(modifier)
+                pressKey(key)
+                keyUp(modifier)
+            }
+            waitForIdle()
+            return navigator.state.value.current
+        }
+
+        assertEquals(Destination.PROJECTS, press(Key.CtrlLeft, Key.Four))
+        assertEquals(Destination.SETTINGS, press(Key.MetaLeft, Key.Four))
+        assertEquals(Destination.SETTINGS, press(Key.AltLeft, Key.DirectionLeft))
+        assertEquals(Destination.PROJECTS, press(Key.MetaLeft, Key.DirectionLeft))
+    }
+
+    @Test
+    fun onAMacContentThatUsesCmdLeftKeepsIt() = runComposeUiTest {
+        navigator.go(Destination.SETTINGS)
+        show(mac = true)
+        onNodeWithText("Uses Left itself").requestFocus()
+        onNodeWithText("Uses Left itself").performKeyInput {
+            keyDown(Key.MetaLeft)
+            pressKey(Key.DirectionLeft)
+            keyUp(Key.MetaLeft)
+        }
+        waitForIdle()
+
+        assertEquals(Destination.SETTINGS, navigator.state.value.current)
     }
 
     @Test

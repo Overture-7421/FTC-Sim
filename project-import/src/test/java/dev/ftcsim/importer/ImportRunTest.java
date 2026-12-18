@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import dev.ftcsim.contracts.host.HostPlatform;
 import dev.ftcsim.contracts.robot.OpModeDescriptor;
 import dev.ftcsim.contracts.robot.OpModeKind;
 import dev.ftcsim.importer.ImportException.Failure;
@@ -74,7 +75,7 @@ class ImportRunTest {
     @BeforeAll
     static void aJdkRunsTheFakeBuild() {
         assumeTrue(
-                Files.isRegularFile(Path.of(System.getProperty("java.home"), "bin", "javac.exe")),
+                Files.isRegularFile(Path.of(System.getProperty("java.home"), "bin", HostPlatform.current().executable("javac"))),
                 "the importer needs a JDK to run the build, and these tests use the one that runs them");
     }
 
@@ -328,7 +329,7 @@ class ImportRunTest {
         Path occupied = Files.createDirectory(temp.resolve("occupied"));
         Files.writeString(occupied.resolve("keep.txt"), "mine");
         Path jre = Files.createDirectories(temp.resolve("jre/bin"));
-        Files.createFile(jre.resolve("java.exe"));
+        Files.createFile(jre.resolve(HostPlatform.current().executable("java")));
         BuildTrust trust = BuildTrust.TRUST_BUILD_SCRIPTS;
 
         assertEquals(Failure.INVALID_REQUEST, refusal(ImportRequest.of(project.root, temp.resolve("w1"), occupied, jdk, project.sdk, trust)));

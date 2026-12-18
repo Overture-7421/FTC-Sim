@@ -14,17 +14,18 @@ final class PathPatterns {
 
     /**
      * The existing folders that match, in the order the disk lists them. A {@code *} or {@code ?} in one segment of the
-     * path matches within that segment only. Only a path that starts with a drive letter is looked at, and one that
-     * names nothing matches nothing. (A wildcard is not a character of a Windows path, so the pattern is not parsed as one.)
+     * path matches within that segment only. Only a path that starts with a drive letter, or with a slash as on a Mac, is
+     * looked at, and one that names nothing matches nothing. (A wildcard is not a character of a Windows path, so the pattern is not parsed as one.)
      */
     static List<Path> folders(String pattern) {
         String[] segments = pattern.split("[\\\\/]+");
-        if (segments.length == 0 || !segments[0].matches("[A-Za-z]:")) {
+        boolean fromSlash = pattern.startsWith("/");
+        if (segments.length == 0 || (!fromSlash && !segments[0].matches("[A-Za-z]:"))) {
             return List.of();
         }
         List<Path> current;
         try {
-            current = List.of(Path.of(segments[0] + "\\"));
+            current = List.of(Path.of(fromSlash ? "/" : segments[0] + "\\"));
         } catch (InvalidPathException invalid) {
             return List.of();
         }

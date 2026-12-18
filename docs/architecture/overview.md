@@ -63,7 +63,7 @@ The dependency rules are code: the `moduleRules` block of the root `build.gradle
 | Module | May depend on | Owns (where to start) |
 |---|---|---|
 | `sim-contracts` | nothing | Vocabulary shared by both class loaders and processes: `Hooks`, `SimulatorLink`, `HubWire`, `MotorPlant`, `WorldSnapshot` |
-| `platform` | nothing | Windows high-resolution timer, frame limiter: `FrameLimiter`, `WindowsWaitableTimer`, `HighResolutionParker` |
+| `platform` | nothing | Windows high-resolution timer (a plain wait elsewhere), frame limiter: `FrameLimiter`, `WindowsWaitableTimer`, `HighResolutionParker` |
 | `sim-core` | contracts | Virtual-time kernel: `SimulationKernel`, `FixedRateWorld`, `RobotGate`, `KernelDiagnostics` |
 | `robot-runtime` | contracts | Robot class loader and load-time rewriting: `RobotClassLoader`, `HookRewriter`, the `*Rules` tables |
 | `android-shim` | nothing | The audited subset of `android.*` and `dalvik.system.DexFile` the SDK touches |

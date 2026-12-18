@@ -114,7 +114,7 @@ public final class PhysicsWorld implements AutoCloseable {
     private final Map<PieceSpec, SphereShape> pieceShapes = new HashMap<>();
     private final TreeMap<Integer, Entity> entities = new TreeMap<>();
     private final TreeMap<Integer, ChassisBody> chassis = new TreeMap<>();
-    private final String dllSha256;
+    private final String librarySha256;
 
     private final RVec3 scratchPosition = new RVec3();
     private final Quat scratchRotation = new Quat();
@@ -123,8 +123,8 @@ public final class PhysicsWorld implements AutoCloseable {
     private long stepIndex;
     private boolean closed;
 
-    private PhysicsWorld(String dllSha256) {
-        this.dllSha256 = dllSha256;
+    private PhysicsWorld(String librarySha256) {
+        this.librarySha256 = librarySha256;
         broadPhaseLayers.mapObjectToBroadPhaseLayer(LAYER_STATIC, LAYER_STATIC);
         broadPhaseLayers.mapObjectToBroadPhaseLayer(LAYER_MOVING, LAYER_MOVING);
         broadPhaseLayers.mapObjectToBroadPhaseLayer(LAYER_PIECE, LAYER_MOVING);
@@ -151,7 +151,7 @@ public final class PhysicsWorld implements AutoCloseable {
      * Creates a world with the native library that comes with this build, single threaded, which is the
      * configuration the build is tested with.
      *
-     * @param nativeDirectory directory the DLL is extracted into before it is loaded
+     * @param nativeDirectory directory the library is extracted into before it is loaded
      */
     public static PhysicsWorld create(Path nativeDirectory) {
         String loaded = NativeLibrary.load(nativeDirectory);
@@ -192,7 +192,7 @@ public final class PhysicsWorld implements AutoCloseable {
     /** Describes the pinned engine build, for logs and reports. */
     public String engineInfo() {
         return "Jolt " + Jolt.versionString() + " " + Jolt.buildType() + " [" + Jolt.getConfigurationString().trim()
-                + "] joltjni.dll sha256=" + dllSha256;
+                + "] " + NativeLibrary.FILE_NAME + " sha256=" + librarySha256;
     }
 
     public long stepIndex() {

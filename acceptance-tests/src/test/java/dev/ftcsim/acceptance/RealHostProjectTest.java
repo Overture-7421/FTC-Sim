@@ -10,6 +10,7 @@ import dev.ftcsim.app.AppFolders;
 import dev.ftcsim.app.RealHost;
 import dev.ftcsim.contracts.field.Alliance;
 import dev.ftcsim.contracts.field.StartPose;
+import dev.ftcsim.contracts.host.HostPlatform;
 import dev.ftcsim.contracts.session.FieldChoice;
 import dev.ftcsim.contracts.session.SessionRequest;
 import dev.ftcsim.link.RemoteSimulatorLink;
@@ -198,7 +199,7 @@ class RealHostProjectTest {
 
     /** What the Java runtime of the worker says it holds after it collected garbage, in kilobytes. */
     private static long heapUsedAfterCollection(long pid) throws IOException, InterruptedException {
-        String jcmd = Path.of(System.getProperty("java.home"), "bin", "jcmd.exe").toString();
+        String jcmd = Path.of(System.getProperty("java.home"), "bin", HostPlatform.current().executable("jcmd")).toString();
         run(List.of(jcmd, Long.toString(pid), "GC.run"));
         Matcher matcher = HEAP_USED.matcher(run(List.of(jcmd, Long.toString(pid), "GC.heap_info")));
         assertTrue(matcher.find(), "jcmd did not say how much of the heap is in use");

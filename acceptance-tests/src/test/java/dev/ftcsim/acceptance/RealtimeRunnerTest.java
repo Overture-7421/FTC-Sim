@@ -75,14 +75,24 @@ class RealtimeRunnerTest {
         Path storage = Files.createTempDirectory("ftcsim-sdcard");
         try (RealtimeRunner runner = open(1.0, log, storage)) {
             waitFor(() -> runner.snapshot().stepIndex() > 0, "the first physics steps");
-            java.util.Set<Long> seen = new java.util.HashSet<>();
-            long end = System.nanoTime() + SECOND / 2;
-            while (System.nanoTime() < end) {
-                seen.add(runner.snapshot().stepIndex());
+            int snapshots = 0;
+            int statuses = 0;
+            long step = runner.snapshot().stepIndex();
+            SessionStatus status = runner.status();
+            // Counted against each other and not against the clock, which a busy computer does not keep up with.
+            while (statuses < 20 && !Thread.currentThread().isInterrupted()) {
+                if (runner.snapshot().stepIndex() != step) {
+                    step = runner.snapshot().stepIndex();
+                    snapshots++;
+                }
+                if (runner.status() != status) {
+                    status = runner.status();
+                    statuses++;
+                }
                 Thread.onSpinWait();
             }
-            // Half a second at 1x is about 120 slices of 240 Hz; a snapshot that came with the 33 ms status would give 15.
-            assertTrue(seen.size() >= 45, "only " + seen.size() + " distinct snapshots in half a second");
+            // At 1x there are about 8 slices of 240 Hz to a status of 33 ms; a snapshot that came with the status would give 1.
+            assertTrue(snapshots >= 2 * statuses, "only " + snapshots + " snapshots to " + statuses + " statuses");
         } finally {
             Files.deleteIfExists(storage);
         }

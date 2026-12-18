@@ -1,13 +1,16 @@
 name: Release
 
-# Builds FTC-Sim for Windows and publishes a GitHub release with its installer, its zip and their checksums.
+# Builds FTC-Sim for Windows, and for Macs when asked, and publishes a GitHub release with the files and their checksums.
 #
 #   - Run this workflow (Actions, Release, Run workflow) with a version like 1.2.3. It creates the tag v1.2.3 on the commit it runs
 #     on and a release for it; nothing else makes a release, and pushing a tag by hand does not.
 #   - The release holds FTC-Sim-<version>-Setup.exe (the installer, which installs for the current user without administrator
-#     rights), FTC-Sim-<version>.zip (the unzip-and-run folder) and SHA256SUMS.txt.
+#     rights), FTC-Sim-<version>.zip (the unzip-and-run folder) and SHA256SUMS.txt; with "include_mac" also
+#     FTC-Sim-<version>-mac-arm64.zip and FTC-Sim-<version>-mac-x64.zip (FTC-Sim.app for Apple Silicon and Intel Macs).
+#   - With "publish" off it is a dry run: it works on any branch, builds and tries the same files, keeps them with the run and
+#     makes neither a tag nor a release.
 #   - Installed copies of FTC-Sim look at the latest release, offer a newer version in their window and, when the person says so,
-#     fetch FTC-Sim-<version>-Setup.exe, check it against SHA256SUMS.txt and run it. The file names below are what they look for
+#     fetch FTC-Sim-<version>-Setup.exe (a Mac: the zip for its processor), check it against SHA256SUMS.txt and install it. The file names below are what they look for
 #     (dev.ftcsim.app.update.GitHubUpdater); ReleaseFilesTest keeps the two in step. Details: docs/architecture/updates.md.
 
 on:
@@ -18,25 +21,39 @@ on:
         required: true
         type: string
       run_checks:
-        description: "Run the whole test suite first (about 5 minutes)"
+        description: "Run the whole test suite (about 5 minutes on Windows), on the Macs too when they are included"
+        required: false
+        type: boolean
+        default: true
+      include_mac:
+        description: "Build FTC-Sim for Macs too. A Mac build that fails stops the release; a release without them is not offered to Macs."
+        required: false
+        type: boolean
+        default: false
+      publish:
+        description: "Make the tag and the release. Off: a dry run, on any branch, that only keeps the files with the run."
         required: false
         type: boolean
         default: true
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: release
   cancel-in-progress: false
 
 jobs:
-  release:
+  version:
     runs-on: windows-latest
-    timeout-minutes: 90
+    timeout-minutes: 10
     defaults:
       run:
         shell: pwsh
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      tag: ${{ steps.version.outputs.tag }}
+      prerelease: ${{ steps.version.outputs.prerelease }}
     steps:
       - name: Check out
         uses: actions/checkout@v4
@@ -47,15 +64,100 @@ jobs:
           INPUT_VERSION: ${{ inputs.version }}
           BRANCH: ${{ github.ref_name }}
           DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          PUBLISH: ${{ inputs.publish }}
         run: |
-          if ($env:BRANCH -ne $env:DEFAULT_BRANCH) { throw "Releases are made from $env:DEFAULT_BRANCH, not from $env:BRANCH: run the workflow on $env:DEFAULT_BRANCH." }
+          if ($env:PUBLISH -eq 'true' -and $env:BRANCH -ne $env:DEFAULT_BRANCH) { throw "Releases are made from $env:DEFAULT_BRANCH, not from $env:BRANCH: run the workflow on $env:DEFAULT_BRANCH." }
           $version = $env:INPUT_VERSION.Trim() -replace '^v', ''
           if ($version -notmatch '^\d+\.\d+\.\d+(-[0-9A-Za-z.]+)?$') { throw "'$($env:INPUT_VERSION)' is not a version like 1.2.3 or 1.2.3-rc.1" }
           $tag = "v$version"
-          if (git ls-remote --tags origin "refs/tags/$tag") { throw "The tag $tag already exists: choose a new version." }
+          if ($env:PUBLISH -eq 'true' -and (git ls-remote --tags origin "refs/tags/$tag")) { throw "The tag $tag already exists: choose a new version." }
           "version=$version" >> $env:GITHUB_OUTPUT
           "tag=$tag" >> $env:GITHUB_OUTPUT
           "prerelease=$($version.Contains('-').ToString().ToLower())" >> $env:GITHUB_OUTPUT
+
+  mac:
+    needs: version
+    if: inputs.include_mac
+    strategy:
+      # Each kind of Mac reports for itself.
+      fail-fast: false
+      matrix:
+        include:
+          - runner: macos-15
+            processor: arm64
+          - runner: macos-15-intel
+            processor: x64
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+      ZIP: FTC-Sim-${{ needs.version.outputs.version }}-mac-${{ matrix.processor }}.zip
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "25"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build the application
+        run: |
+          ./gradlew --no-daemon :app:dist "-PappVersion=$VERSION"
+          mkdir release
+          cp "app/build/dist/FTC-Sim-mac-${{ matrix.processor }}.zip" "release/$ZIP"
+
+      # Unpacked as the updater does it, so the zip itself is what is tried.
+      - name: Try the application
+        run: |
+          ditto -x -k "release/$ZIP" "$RUNNER_TEMP/unpacked"
+          codesign --verify --deep --strict "$RUNNER_TEMP/unpacked/FTC-Sim.app"
+          "$RUNNER_TEMP/unpacked/FTC-Sim.app/Contents/MacOS/FTC-Sim" --self-test
+
+      - name: Hand the zip to the release
+        uses: actions/upload-artifact@v4
+        with:
+          name: mac-${{ matrix.processor }}
+          path: release/*
+          if-no-files-found: error
+
+      # After the zip is kept, so that it can be tried by hand whatever the tests say. A failure still stops the release.
+      - name: Test
+        if: inputs.run_checks
+        timeout-minutes: 40
+        # Tests that hang say nothing: after 35 minutes the stacks of every Java process go beside the test reports.
+        run: |
+          mkdir -p build/reports/tests
+          (sleep 2100; for pid in $(jps -q); do echo "== $pid"; jstack -l "$pid"; done) > build/reports/tests/threads.txt 2>&1 &
+          trap "kill $! 2>/dev/null || true" EXIT
+          ./gradlew --no-daemon --continue check
+
+      - name: Keep the test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-reports-${{ matrix.processor }}
+          path: "**/build/reports/tests/"
+          if-no-files-found: ignore
+
+  release:
+    needs: [version, mac]
+    # The Mac job is skipped when nobody asked for it; one that failed stops the release.
+    if: ${{ !cancelled() && needs.version.result == 'success' && (needs.mac.result == 'success' || needs.mac.result == 'skipped') }}
+    runs-on: windows-latest
+    timeout-minutes: 90
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: pwsh
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -68,13 +170,11 @@ jobs:
 
       - name: Test
         if: inputs.run_checks
-        env:
-          VERSION: ${{ steps.version.outputs.version }}
-        run: ./gradlew.bat --no-daemon check "-PappVersion=$env:VERSION"
+        run: ./gradlew.bat --no-daemon check
 
       - name: Build the distribution
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: ./gradlew.bat --no-daemon :app:dist "-PappVersion=$env:VERSION"
 
       - name: Self test of the distribution
@@ -87,7 +187,7 @@ jobs:
 
       - name: Build the installer
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
           $iscc = Join-Path ${env:ProgramFiles(x86)} 'Inno Setup 6\ISCC.exe'
           $source = (Resolve-Path .\app\build\dist\FTC-Sim).Path
@@ -96,7 +196,7 @@ jobs:
 
       - name: Try the installer
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
           $setup = ".\release\FTC-Sim-$env:VERSION-Setup.exe"
           $target = Join-Path $env:RUNNER_TEMP 'FTC-Sim-installed'
@@ -106,9 +206,17 @@ jobs:
           Start-Process "$target\unins000.exe" -ArgumentList '/VERYSILENT', '/SUPPRESSMSGBOXES' -Wait
           if (Test-Path "$target\FTC-Sim.cmd") { throw 'the uninstaller left the program behind' }
 
+      - name: Fetch the Mac applications
+        if: inputs.include_mac
+        uses: actions/download-artifact@v4
+        with:
+          pattern: mac-*
+          path: release
+          merge-multiple: true
+
       - name: Collect the files of the release
         env:
-          VERSION: ${{ steps.version.outputs.version }}
+          VERSION: ${{ needs.version.outputs.version }}
         run: |
           Copy-Item .\app\build\dist\FTC-Sim.zip ".\release\FTC-Sim-$env:VERSION.zip"
           $files = Get-ChildItem .\release -File | Where-Object { $_.Name -ne 'SHA256SUMS.txt' } | Sort-Object Name
@@ -119,16 +227,17 @@ jobs:
       - name: Keep the files with the run
         uses: actions/upload-artifact@v4
         with:
-          name: FTC-Sim-${{ steps.version.outputs.version }}
+          name: FTC-Sim-${{ needs.version.outputs.version }}
           path: release/*
           if-no-files-found: error
 
       - name: Publish the release
+        if: inputs.publish
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ steps.version.outputs.version }}
-          TAG: ${{ steps.version.outputs.tag }}
-          PRERELEASE: ${{ steps.version.outputs.prerelease }}
+          VERSION: ${{ needs.version.outputs.version }}
+          TAG: ${{ needs.version.outputs.tag }}
+          PRERELEASE: ${{ needs.version.outputs.prerelease }}
         run: |
           $files = Get-ChildItem .\release -File | ForEach-Object { $_.FullName }
           # The tag does not exist yet: GitHub creates it on this commit together with the release.

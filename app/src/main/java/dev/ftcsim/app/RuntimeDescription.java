@@ -61,12 +61,17 @@ record RuntimeDescription(int major, List<String> jvmArguments) {
         return new RuntimeDescription(major, arguments);
     }
 
-    /** Where the runtime folder of the installation this program runs from is, whether it is there or not; empty when it runs from build folders, as in development. */
+    /**
+     * Where the Java of the installation this program runs from is, whether it is there or not; empty when it runs from
+     * build folders, as in development. It is the runtime folder, or the Java home inside it in a Mac application.
+     */
     static Optional<Path> installedRuntime() {
         Path jar = AppClasspath.applicationJar();
         if (jar == null || !Files.isRegularFile(jar) || jar.getParent() == null || jar.getParent().getParent() == null) {
             return Optional.empty();
         }
-        return Optional.of(jar.getParent().getParent().resolve("runtime"));
+        Path runtime = jar.getParent().getParent().resolve("runtime");
+        Path macHome = runtime.resolve("Contents").resolve("Home");
+        return Optional.of(Files.isDirectory(macHome) ? macHome : runtime);
     }
 }

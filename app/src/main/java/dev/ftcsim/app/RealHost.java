@@ -1,5 +1,6 @@
 package dev.ftcsim.app;
 
+import dev.ftcsim.contracts.host.HostPlatform;
 import dev.ftcsim.contracts.session.SimulatorLink;
 import dev.ftcsim.link.WorkerLauncher;
 import dev.ftcsim.ui.host.AppHost;
@@ -119,6 +120,6 @@ public final class RealHost implements AppHost, AutoCloseable {
 
     /** The Java this program runs on, which is the one the worker runs on. */
     static Path thisJava() {
-        return Path.of(System.getProperty("java.home"), "bin", "java.exe");
+        return Path.of(System.getProperty("java.home"), "bin", HostPlatform.current().executable("java"));
     }
 }

@@ -10,7 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * The operating system's dialogs: the native file dialog for files and Swing's folder chooser in the Windows look for
+ * The operating system's dialogs: the native file dialog for files and Swing's folder chooser in the system's look for
  * folders, because the native dialog cannot choose a folder. Both are modal to [owner]. Not covered by tests, which
  * would have to open a real dialog.
  */

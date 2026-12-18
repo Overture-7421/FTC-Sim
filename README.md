@@ -4,14 +4,15 @@ A simulator for FIRST Tech Challenge robot code. It runs a team's own robot prog
 field, so code can be tested and drivers can practise on a laptop. It simulates hardware and the Android environment
 around it and nothing else: driving, path following and mechanism logic stay the team's code.
 
-- **Windows 10/11 x64 only.** Drivers need no Java: the zip carries its own Java 25 runtime.
+- **Windows 10/11 x64, and macOS on Apple Silicon and Intel.** Drivers need no Java: the download carries its own Java 25
+  runtime. Nobody has tried the Mac application by hand yet (`docs/architecture/macos.md`).
 - **FTC SDK 11 and 12.** The program runs against its own SDK's real classes (`docs/sdk-versions.md`).
 - **Two games:** DECODE (2025-26) and BIOBUZZ (2026-27), each a physics field with scoring.
 - **Virtual time.** Pausing, slowing or speeding a run does not change what the program sees. Runs are not bit-for-bit
   repeatable.
 - **Material 3 window, drawn up to 144 Hz.** Rendering never changes the simulation.
 - **Panels dashboard.** A program that carries Panels serves its dashboard on ports 8001 and 8002 of this PC, on the loopback address only; **Open dashboard** in the Simulator's top bar opens it in the browser.
-- **Not done, on purpose:** foul and ranking rules, replay, a second or opposing robot, air drag, macOS and Linux. Physics is accurate enough to test code and practise, not to design a robot. Webcams,
+- **Not done, on purpose:** foul and ranking rules, replay, a second or opposing robot, air drag, Linux. Physics is accurate enough to test code and practise, not to design a robot. Webcams,
   `VisionPortal` and sensors beyond the fixed ones are not supported yet (`docs/roadmap.md`).
 
 ## Using it
@@ -24,6 +25,10 @@ look off; `docs/architecture/updates.md`). It opens the last project. Map two ga
 the keyboard on **Controls**, then press Init and Start on **Simulator**. Field, alliance and start pose are in the
 Simulator's Setup tab. Problems show in the Problems tab and in `%LOCALAPPDATA%\FTC-Sim\logs` (newest `app-*.log` and
 `worker-*.log`).
+
+**On a Mac.** Download `FTC-Sim-<version>-mac-arm64.zip` (Apple Silicon) or `-mac-x64.zip` (Intel) from a release that has
+them, unpack it and move `FTC-Sim.app` to Applications. It is not notarized, so macOS blocks it once: try to open it, then
+System Settings, Privacy & Security, Open Anyway. Logs are in `~/Library/Application Support/FTC-Sim/logs`.
 
 **Open a project.** Projects, Open project, then pick the Android Studio project folder (the one with `settings.gradle`).
 FTC-Sim builds it with its own Gradle on a JDK 17-21 and an Android SDK found on the PC (Android Studio brings both). The
