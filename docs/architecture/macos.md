@@ -2,7 +2,7 @@
 
 How the code supports macOS (Apple Silicon and Intel), how to run and package it there, and what nobody has tried yet. Read it before changing anything that differs between Windows and a Mac.
 
-**Status: experimental, and not agreed by every owner.** "Only Windows" in `AGENTS.md` and [decisions.md](decisions.md) section 11 still stands until they decide. It was written on Windows. The release workflow builds it on GitHub's Macs and runs its self-test and the test suite there; **nobody has used its window on a Mac yet**.
+**Status: supported, and not yet tried by hand.** The owners agreed to it in December 2026 ([decisions.md](decisions.md), section 11). It was written on Windows. The release workflow builds it on GitHub's Macs and runs its self-test and the test suite there; **nobody has used its window on a Mac yet**.
 
 ## Running it from source
 
@@ -46,6 +46,6 @@ The update goes through the same `GitHubUpdater` as on Windows ([updates.md](upd
 ## Not verified
 
 - By hand on a Mac: the window, the 3D viewport, controllers, driving with held keys, Cmd+Q, how smooth frames are without the high-resolution timer, importing and running a project.
-- Apple Silicon, until a run of the release workflow gets such a machine: on 2026-12-16 GitHub had none free. On Intel the application was built, its signature checked and its self-test passed.
+- All that was checked was checked on GitHub's Macs: on Apple Silicon and Intel the application was built, its signature checked, and its self-test and the test suite passed (2026-12-17).
 - Gatekeeper's questions, and the update from a real release.
 - What the tests skip on a Mac: Windows paths, file locks, `FTC-Sim.cmd` and its folder. `MacUpdateTest` (the swap script) and `MacActivityTest` run only there.

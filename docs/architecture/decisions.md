@@ -2,7 +2,7 @@
 
 Why FTC-Sim is built the way it is: read it before you argue with a choice; the owner's decisions are marked and need the owner to reverse them.
 
-Windows only. Every number was measured on one development desktop unless stated; none has been measured on a student laptop.
+Written for Windows; macOS was added later (section 11, [macos.md](macos.md)). Every number was measured on one development desktop unless stated; none has been measured on a student laptop.
 "Gate" in a heading is a feasibility prototype with a pass criterion, run before the choice was built on. A "conditional pass" needed hardware the project did not have; the condition is under **Open**.
 
 ## 1. The stack: JVM end to end, one native physics engine
@@ -134,7 +134,7 @@ Each was considered and decided against; adding one back is the product owner's 
 - **Robot description files of any kind** (`ftcsim.json`, TOML, YAML) **and a robot editor.** The robots are built into the simulator (section 12); nothing is read from a team's project.
 - **Air drag.** Excessive for what the shot tests need. The launcher is fitted by angle and efficiency to the robot's shooter table (`robots/hornet-fit.md`), and a far shot scores by banking off the back of the goal, as real ones do (`fields/decode.md`, "Friction, bounce and bank shots").
 - **Mechanisms that push on the chassis** (section 8), **foul and ranking-point rules, an opposing or second robot**, **features for other seasons.** The aim is to test code and practise driving, not to referee or design a robot.
-- **A Rust core or sidecar** (section 1) and **platforms other than Windows.**
+- **A Rust core or sidecar** (section 1) and **platforms other than Windows and macOS.** macOS was left out at first and added in December 2026 by the owners, for students who have Macs. The same code runs on both, and what differs is named in one place ([macos.md](macos.md)). Windows stays the platform that is measured and tried by hand first.
 
 ## 12. The robots are built into the simulator
 

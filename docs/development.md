@@ -4,7 +4,7 @@ How to set up, build, test and hand over work in this repository; read it before
 
 ## Setup
 
-- Windows 10 or 11, x64. Nothing else is supported.
+- Windows 10 or 11, x64. This page is written for it. A Mac also works, with the commands in [architecture/macos.md](architecture/macos.md). Nothing else is supported.
 - Any JDK 17 or newer, only so `gradlew.bat` can start. The build compiles, tests and runs on **JDK 25** (`jdk` in `gradle\libs.versions.toml`, the daemon in `gradle\gradle-daemon-jvm.properties`) and downloads it when missing.
 - To import a team's Android project or run Hornet tests, also: an Android SDK (`ANDROID_HOME`, or `-Pftcsim.androidSdk=<folder>`) and an **explicit JDK 17 to 21**, because a 2024 project's own Gradle cannot read Java 25 class files.
   - The acceptance tests find or provision a JDK 21 when a Hornet property is given; `-Pftcsim.jdk=<JDK home>` overrides it.

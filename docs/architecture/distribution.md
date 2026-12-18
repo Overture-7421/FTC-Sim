@@ -2,7 +2,7 @@
 
 What `:app:dist` produces, how `FTC-Sim.cmd` starts the application, and what the zip does and does not hold; read it when you change startup, the bundled Java runtime, the zip or the licence notices.
 
-A driver unzips `FTC-Sim.zip` anywhere and double-clicks `FTC-Sim.cmd` on a Windows 10 or 11 x64 PC with no Java, no network and no PowerShell policy to satisfy. Releases also carry an installer and the application updates itself from them: [updates.md](updates.md). Decisions and measurements: `decisions.md`, section 7.
+A driver unzips `FTC-Sim.zip` anywhere and double-clicks `FTC-Sim.cmd` on a Windows 10 or 11 x64 PC with no Java, no network and no PowerShell policy to satisfy. On a Mac the application is `FTC-Sim.app` instead: [macos.md](macos.md). Releases also carry an installer and the application updates itself from them: [updates.md](updates.md). Decisions and measurements: `decisions.md`, section 7.
 
 ## What is in the folder
 
