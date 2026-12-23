@@ -2,7 +2,9 @@ package dev.ftcsim.app.update;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import dev.ftcsim.app.AppClasspath;
 import dev.ftcsim.app.AppFolders;
+import dev.ftcsim.contracts.host.HostPlatform;
 import dev.ftcsim.ui.host.UpdateService;
 import java.io.IOException;
 import java.io.InputStream;
@@ -32,7 +34,8 @@ import java.util.regex.Pattern;
  * Keeps FTC-Sim up to date from its releases on GitHub. {@link #checkNow} reads the latest release; when it is newer than
  * this version it is offered, and only when the person asks ({@link #install}) is its installer fetched, checked against the
  * SHA-256 the release publishes and kept, for {@link #startPendingInstaller} to run after the window has closed: the installer
- * replaces the files this program runs from, so it must not start before they are free.
+ * replaces the files this program runs from, so it must not start before they are free. On a Mac the "installer" is the
+ * zipped application for that kind of Mac, see {@link MacUpdate}.
  *
  * <p>What is fetched is limited to HTTPS on GitHub's own hosts (plain HTTP only to the computer itself, for tests). An
  * installer with no published checksum, or one that does not match it, is refused and deleted. The checksum comes from the
@@ -45,7 +48,7 @@ import java.util.regex.Pattern;
 public final class GitHubUpdater implements UpdateService {
     /** The repository the releases are in. */
     public static final String REPOSITORY = "Overture-7421/FTC-Sim";
-    /** The installer's name in a release: {@code FTC-Sim-<version>-Setup.exe}. */
+    /** The name of the Windows installer in a release: {@code FTC-Sim-<version>-Setup.exe}. */
     public static final Pattern INSTALLER_NAME = Pattern.compile("FTC-Sim-(\\d[0-9A-Za-z.+-]*)-Setup\\.exe");
     /** The file of a release that lists the SHA-256 of its other files, one {@code <hex>  <name>} line each. */
     public static final String CHECKSUMS_NAME = "SHA256SUMS.txt";
@@ -61,6 +64,9 @@ public final class GitHubUpdater implements UpdateService {
 
     /** Runs an installer; a test stands in for it. */
     interface InstallerLauncher {
+        /** Says why this installation cannot be updated, if it cannot, before anything is fetched. */
+        default void check() throws IOException {}
+
         void launch(Path installer) throws IOException;
     }
 
@@ -68,6 +74,7 @@ public final class GitHubUpdater implements UpdateService {
     private final String repository;
     private final Version current;
     private final Path updates;
+    private final Pattern installerName;
     private final InstallerLauncher launcher;
     private final HttpClient http;
     private final ObjectMapper json = new ObjectMapper();
@@ -78,14 +85,20 @@ public final class GitHubUpdater implements UpdateService {
 
     /** The updater of this installation, looking in {@link #REPOSITORY}. */
     public static GitHubUpdater forThisInstallation(AppFolders folders, Version current) {
-        return new GitHubUpdater(GITHUB_API, REPOSITORY, current, folders.updates(), GitHubUpdater::runInstaller);
+        HostPlatform platform = HostPlatform.current();
+        return platform.isMac()
+                ? new GitHubUpdater(GITHUB_API, REPOSITORY, current, folders.updates(), MacUpdate.zipName(platform),
+                        new MacUpdate(AppClasspath.applicationJar()))
+                : new GitHubUpdater(GITHUB_API, REPOSITORY, current, folders.updates(), INSTALLER_NAME, GitHubUpdater::runInstaller);
     }
 
-    GitHubUpdater(URI apiBase, String repository, Version current, Path updates, InstallerLauncher launcher) {
+    /** @param installerName what the file of a release that updates this installation is called */
+    GitHubUpdater(URI apiBase, String repository, Version current, Path updates, Pattern installerName, InstallerLauncher launcher) {
         this.apiBase = apiBase;
         this.repository = repository;
         this.current = current;
         this.updates = updates;
+        this.installerName = installerName;
         this.launcher = launcher;
         this.http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).connectTimeout(CONNECT_TIMEOUT).build();
     }
@@ -143,6 +156,7 @@ public final class GitHubUpdater implements UpdateService {
         String version = release.version().toString();
         set(Status.downloading(version, 0));
         try {
+            launcher.check();
             pending = download(release);
             set(Status.restarting(version));
         } catch (IOException | RuntimeException failure) {
@@ -206,7 +220,7 @@ public final class GitHubUpdater implements UpdateService {
         URI checksums = null;
         for (JsonNode asset : release.path("assets")) {
             String name = asset.path("name").asText("");
-            if (INSTALLER_NAME.matcher(name).matches()) {
+            if (installerName.matcher(name).matches()) {
                 installer = asset;
             } else if (name.equals(CHECKSUMS_NAME)) {
                 checksums = allowed(URI.create(asset.path("browser_download_url").asText("")));
@@ -274,9 +288,12 @@ public final class GitHubUpdater implements UpdateService {
     }
 
     private void removeOldInstallers() throws IOException {
-        try (DirectoryStream<Path> files = Files.newDirectoryStream(updates, "FTC-Sim-*-Setup.exe*")) {
+        try (DirectoryStream<Path> files = Files.newDirectoryStream(updates)) {
             for (Path file : files) {
-                Files.deleteIfExists(file);
+                String name = file.getFileName().toString();
+                if (installerName.matcher(name.replaceFirst("\\.part$", "")).matches()) {
+                    Files.deleteIfExists(file);
+                }
             }
         }
     }

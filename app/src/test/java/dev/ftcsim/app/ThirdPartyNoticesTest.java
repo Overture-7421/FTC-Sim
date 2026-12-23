@@ -153,10 +153,10 @@ class ThirdPartyNoticesTest {
         Map<String, String> textOf = Map.of(
                 "asm-", "licenses/BSD-3-Clause-ASM.txt",
                 "lwjgl-", "licenses/BSD-3-Clause-LWJGL.txt",
-                "jolt-jni-Windows64-", "licenses/MIT-jolt-jni.txt",
+                "jolt-jni-", "licenses/MIT-jolt-jni.txt",
                 "jackson-core-", "licenses/Apache-2.0.txt",
                 "kotlin-stdlib-", "licenses/Apache-2.0.txt",
-                "skiko-awt-runtime-windows-x64-", "licenses/Apache-2.0.txt");
+                "skiko-awt-runtime-", "licenses/Apache-2.0.txt");
         for (Map.Entry<String, String> expected : textOf.entrySet()) {
             List<Entry> matching = entries.stream().filter(entry -> entry.jar().startsWith(expected.getKey())).toList();
             assertFalse(matching.isEmpty(), "no jar " + expected.getKey() + "* in lib: this table is out of date");

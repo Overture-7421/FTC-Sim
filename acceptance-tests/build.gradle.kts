@@ -155,7 +155,7 @@ tasks.test {
     // of its parent), on that Java runtime instead of the toolchain's JDK: app\build\dist\FTC-Sim\runtime is the distribution's own.
     // Tests that need a JDK's tools (a compiler, jcmd) are not meant to run that way: use --tests '*RealHost*Hornet*'.
     providers.gradleProperty("ftcsim.runtime").orNull?.let { runtime ->
-        executable = File(runtime, "bin/java.exe").path
+        executable = File(runtime, "bin/${dev.ftcsim.build.BuildPlatform.host().executable("java")}").path
         outputs.upToDateWhen { false }
     }
     // HornetBringupTest runs Hornet's OpModes on the simulated robot; the package it needs is imported once into this folder.

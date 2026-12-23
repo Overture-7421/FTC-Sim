@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assumptions.assumeTrue;
 
+import dev.ftcsim.contracts.host.HostPlatform;
 import dev.ftcsim.importer.ImportException;
 import dev.ftcsim.importer.ImportProgress;
 import dev.ftcsim.importer.ImportStage;
@@ -135,14 +136,35 @@ class ProjectSnapshotTest {
     }
 
     @Test
+    void aWorkspaceThatALinkLeadsIntoTheProjectIsRefusedToo(@TempDir Path temp) throws IOException, InterruptedException {
+        Path project = project(temp);
+        Path link = temp.resolve("elsewhere");
+        link(link, project);
+
+        ImportException refused = assertThrows(
+                ImportException.class, () -> ProjectSnapshot.create(project, link.resolve("work/snapshot"), ImportProgress.SILENT));
+
+        assertEquals(ImportException.Failure.INVALID_REQUEST, refused.failure());
+        assertFalse(Files.exists(project.resolve("work")));
+    }
+
+    /** A link to a folder; on Windows a junction, which needs no special right. */
+    private static void link(Path link, Path folder) throws IOException, InterruptedException {
+        if (HostPlatform.current().isMac()) {
+            Files.createSymbolicLink(link, folder);
+            return;
+        }
+        Process junction = new ProcessBuilder("cmd", "/c", "mklink", "/J", link.toString(), folder.toString()).redirectErrorStream(true).start();
+        junction.getInputStream().readAllBytes();
+        assumeTrue(junction.waitFor() == 0, "this machine does not allow creating a junction");
+    }
+
+    @Test
     void aLinkIsReportedAndNotFollowed(@TempDir Path temp) throws IOException, InterruptedException {
         Path project = project(temp);
         Path outside = Files.createDirectory(temp.resolve("outside"));
         write(outside, "secret.txt", "not part of the project");
-        Process junction = new ProcessBuilder("cmd", "/c", "mklink", "/J", project.resolve("TeamCode/linked").toString(), outside.toString())
-                .redirectErrorStream(true).start();
-        junction.getInputStream().readAllBytes();
-        assumeTrue(junction.waitFor() == 0, "this machine does not allow creating a junction");
+        link(project.resolve("TeamCode/linked"), outside);
 
         ProjectSnapshot.Copy copy = ProjectSnapshot.create(project, temp.resolve("snapshot"), ImportProgress.SILENT);
 

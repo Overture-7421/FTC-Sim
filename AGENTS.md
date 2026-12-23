@@ -4,7 +4,7 @@ Rules for anyone, person or AI agent, who changes this repository. The detail is
 in `docs/architecture/decisions.md`.
 
 FTC-Sim runs a team's **unmodified** FTC robot project (real FTC SDK 11.x or 12.x) on simulated hardware and a simulated 3D
-field. Windows 10/11 x64 only. Two games: DECODE and BIOBUZZ. Java 25, Kotlin Compose window, Jolt physics.
+field. Windows 10/11 x64 and macOS. Two games: DECODE and BIOBUZZ. Java 25, Kotlin Compose window, Jolt physics.
 
 ## Read first
 
@@ -23,8 +23,8 @@ Ask the owner before going against any of these.
 - **Fixed robots, fixed ideal sensors.** The robots are built into the simulator: Hornet's and BIOBUZZ's, as literal data
   in `RobotProfiles`. A team supplies nothing: no robot file, no robot screen, no editable mechanisms, no sensor settings
   (`docs/robots/fixed-robots.md`). Mechanisms never push on the chassis.
-- **Only DECODE and BIOBUZZ, only Windows.** Java 25 is bundled in the distribution; nothing is downloaded and the user's
-  Java is never searched for.
+- **Only DECODE and BIOBUZZ, only Windows and macOS** (`docs/architecture/macos.md`). Java 25 is bundled in the
+  distribution; nothing is downloaded and the user's Java is never searched for.
 - **Not wanted unless asked:** replay or recording, TOML/YAML files, air drag, a Rust sidecar, foul and ranking rules, an
   opposing robot, features for other seasons.
 

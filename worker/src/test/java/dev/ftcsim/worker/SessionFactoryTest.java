@@ -129,7 +129,7 @@ class SessionFactoryTest {
         Path empty = Files.createDirectories(folder.resolve("empty"));
 
         assertTrue(assertThrows(IOException.class, () -> factory.program(" ")).getMessage().contains("no robot program"));
-        assertTrue(assertThrows(IOException.class, () -> factory.program("C:\\a<b>")).getMessage().contains("not a valid path"));
+        assertTrue(assertThrows(IOException.class, () -> factory.program("a\0b")).getMessage().contains("not a valid path"));
         String missingProgram = folder.resolve("gone").toString();
         assertTrue(assertThrows(IOException.class, () -> factory.program(missingProgram)).getMessage().contains("gone does not exist"));
         String notAProgram = empty.toString();

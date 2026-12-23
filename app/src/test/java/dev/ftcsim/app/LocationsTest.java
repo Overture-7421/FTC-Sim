@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import dev.ftcsim.contracts.host.HostPlatform;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
@@ -11,8 +12,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 import org.junit.jupiter.api.io.TempDir;
 
+/** The places of a Windows computer, whose paths only Windows reads; a Mac's are in {@link MacLocationsTest}. */
+@EnabledOnOs(OS.WINDOWS)
 class LocationsTest {
 
     @TempDir
@@ -20,7 +25,7 @@ class LocationsTest {
 
     @Test
     void theResourceOfTheApplicationNamesTheUsualPlaces() throws IOException {
-        List<String> patterns = JdkPatterns.bundled();
+        List<String> patterns = JdkPatterns.bundled(HostPlatform.WINDOWS_X64);
 
         assertTrue(patterns.contains("%ProgramFiles%\\Eclipse Adoptium\\*"), patterns.toString());
         assertTrue(patterns.contains("%ProgramFiles%\\Android\\Android Studio*\\jbr"), patterns.toString());
@@ -32,8 +37,8 @@ class LocationsTest {
     void commentsAndBlankLinesAreLeftOutOfTheListOfPlacesAndAListWithoutPlacesIsRefused() throws IOException {
         String text = "# a comment\r\nA\r\n\r\n  B  \r\n# C\r\n";
 
-        assertEquals(List.of("A", "B"), JdkPatterns.read(new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8))));
-        assertTrue(assertThrows(IOException.class, () -> JdkPatterns.read(new ByteArrayInputStream("# nothing\n".getBytes(StandardCharsets.UTF_8))))
+        assertEquals(List.of("A", "B"), JdkPatterns.read(new ByteArrayInputStream(text.getBytes(StandardCharsets.UTF_8)), "x"));
+        assertTrue(assertThrows(IOException.class, () -> JdkPatterns.read(new ByteArrayInputStream("# nothing\n".getBytes(StandardCharsets.UTF_8)), "jdk-patterns.txt"))
                 .getMessage().contains("jdk-patterns.txt"));
     }
 

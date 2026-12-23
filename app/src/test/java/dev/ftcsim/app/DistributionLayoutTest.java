@@ -25,11 +25,14 @@ import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 
 /**
  * The distribution as {@code :app:dist} built it: the folder a driver unzips and the zip of that folder. Gradle names both
  * (and src/dist, which the folder has to match) in system properties.
  */
+@EnabledOnOs(OS.WINDOWS)
 class DistributionLayoutTest {
 
     private static final Pattern JAR_NAME = Pattern.compile("[A-Za-z0-9][A-Za-z0-9._-]*\\.jar");

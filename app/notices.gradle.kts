@@ -104,12 +104,28 @@ abstract class GenerateNotices : DefaultTask() {
         "com.github.stephengold:jolt-jni-Windows64" to listOf(
             Bundled("Jolt Physics", "MIT", "Copyright 2021 Jorrit Rouwe", "https://github.com/jrouwe/JoltPhysics", "MIT-Jolt-Physics.txt", "the native library joltjni.dll", "-ReleaseSp.jar"),
         ),
+        "com.github.stephengold:jolt-jni-MacOSX_ARM64" to listOf(
+            Bundled("Jolt Physics", "MIT", "Copyright 2021 Jorrit Rouwe", "https://github.com/jrouwe/JoltPhysics", "MIT-Jolt-Physics.txt", "the native library libjoltjni.dylib", "-ReleaseSp.jar"),
+        ),
+        "com.github.stephengold:jolt-jni-MacOSX64" to listOf(
+            Bundled("Jolt Physics", "MIT", "Copyright 2021 Jorrit Rouwe", "https://github.com/jrouwe/JoltPhysics", "MIT-Jolt-Physics.txt", "the native library libjoltjni.dylib", "-ReleaseSp.jar"),
+        ),
         "org.jetbrains.skiko:skiko-awt-runtime-windows-x64" to listOf(
             Bundled("Skia", "BSD-3-Clause", "Copyright (c) 2011 Google Inc.", "https://skia.org", "BSD-3-Clause-Skia.txt", "the native library skiko-windows-x64.dll"),
             Bundled("ICU data", "Unicode-3.0", "Copyright (c) 1991-2026 Unicode, Inc.", "https://icu.unicode.org", "Unicode-ICU-data.txt", "the data file icudtl.dat"),
         ),
+        "org.jetbrains.skiko:skiko-awt-runtime-macos-arm64" to listOf(
+            Bundled("Skia", "BSD-3-Clause", "Copyright (c) 2011 Google Inc.", "https://skia.org", "BSD-3-Clause-Skia.txt", "the native library libskiko-macos-arm64.dylib"),
+            Bundled("ICU data", "Unicode-3.0", "Copyright (c) 1991-2026 Unicode, Inc.", "https://icu.unicode.org", "Unicode-ICU-data.txt", "the native library libskiko-macos-arm64.dylib"),
+        ),
+        "org.jetbrains.skiko:skiko-awt-runtime-macos-x64" to listOf(
+            Bundled("Skia", "BSD-3-Clause", "Copyright (c) 2011 Google Inc.", "https://skia.org", "BSD-3-Clause-Skia.txt", "the native library libskiko-macos-x64.dylib"),
+            Bundled("ICU data", "Unicode-3.0", "Copyright (c) 1991-2026 Unicode, Inc.", "https://icu.unicode.org", "Unicode-ICU-data.txt", "the native library libskiko-macos-x64.dylib"),
+        ),
         "org.lwjgl:lwjgl-glfw" to listOf(
             Bundled("GLFW", "Zlib", "Copyright (c) 2002-2006 Marcus Geelnard, (c) 2006-2019 Camilla Löwy", "https://www.glfw.org", "Zlib-GLFW.txt", "the native library glfw.dll", "-natives-windows.jar"),
+            Bundled("GLFW", "Zlib", "Copyright (c) 2002-2006 Marcus Geelnard, (c) 2006-2019 Camilla Löwy", "https://www.glfw.org", "Zlib-GLFW.txt", "the native library libglfw_async.dylib", "-natives-macos-arm64.jar"),
+            Bundled("GLFW", "Zlib", "Copyright (c) 2002-2006 Marcus Geelnard, (c) 2006-2019 Camilla Löwy", "https://www.glfw.org", "Zlib-GLFW.txt", "the native library libglfw_async.dylib", "-natives-macos.jar"),
         ),
     )
 

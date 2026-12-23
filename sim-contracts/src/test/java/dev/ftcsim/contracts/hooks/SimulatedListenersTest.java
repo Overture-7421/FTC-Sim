@@ -34,6 +34,8 @@ import java.util.concurrent.atomic.AtomicLong;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledOnOs;
+import org.junit.jupiter.api.condition.OS;
 
 class SimulatedListenersTest {
     private static final InetAddress LOOPBACK = loopback();
@@ -491,6 +493,7 @@ class SimulatedListenersTest {
     }
 
     @Test
+    @EnabledOnOs(value = OS.WINDOWS, disabledReason = "elsewhere the flag does not share a port and Java sets it by itself")
     void theReuseFlagStaysWithTheSimulatedSocketBecauseOnWindowsItWouldLetAnotherProcessShareThePort() throws IOException {
         int port = freePortOnTheMachine();
         Hooks.install(new LoopbackHooks(Set.of(port)));

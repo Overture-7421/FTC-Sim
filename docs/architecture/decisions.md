@@ -2,7 +2,7 @@
 
 Why FTC-Sim is built the way it is: read it before you argue with a choice; the owner's decisions are marked and need the owner to reverse them.
 
-Windows only. Every number was measured on one development desktop unless stated; none has been measured on a student laptop.
+Written for Windows; macOS was added later (section 11, [macos.md](macos.md)). Every number was measured on one development desktop unless stated; none has been measured on a student laptop.
 "Gate" in a heading is a feasibility prototype with a pass criterion, run before the choice was built on. A "conditional pass" needed hardware the project did not have; the condition is under **Open**.
 
 ## 1. The stack: JVM end to end, one native physics engine
@@ -75,7 +75,7 @@ Windows only. Every number was measured on one development desktop unless stated
 
 An OpMode sees the same sleep durations and readings however the caller slices time. Tests assert outcomes (a time, a pose within a tolerance), not hashes.
 
-**Kept because the OpMode must run, stop and unwind:** the monitor settle (a robot thread entering or leaving a wait is briefly in a state the simulator cannot read); detection of a robot thread blocked in something the simulator does not control (`RobotGate.State.EXTERNAL`); unwinding and abandoning a robot thread and `System.exit` handling (section 10); holding a robot waiter's notification from another thread until the baton is granted; `settle` after the host starts or wakes the robot thread; the bus's lock. The problems the kernel reports concern the robot thread (it would not end, it came back from an uncontrolled wait), not repeatability.
+**Kept because the OpMode must run, stop and unwind:** the monitor settle (a robot thread entering or leaving a wait is briefly in a state the simulator cannot read); detection of a robot thread blocked in something the simulator does not control (`RobotGate.State.EXTERNAL`); unwinding and abandoning a robot thread and `System.exit` handling (section 10); holding a robot waiter's notification from another thread until the baton is granted; `settle` after the host starts or wakes the robot thread, which booting the controller and Stop do too (the idle OpMode has a thread; an Init that came before that thread waited out the SDK's second for it, or left two threads taking themselves for the robot, which could hang); the bus's lock. The problems the kernel reports concern the robot thread (it would not end, it came back from an uncontrolled wait), not repeatability.
 
 **What can differ between two runs:** the interleaving of a library's threads (Panels' start-up thread and ticker, a `Timer`) with the OpMode, which can move a hub transmission across a hub tick; thread start-up latency; random numbers; iteration order of identity-hashed sets.
 - A robot program that waits on a library thread (Hornet's Panels start-up) spins its loop a different number of times, each spin costs simulated time, so two runs start a few microseconds apart.
@@ -134,7 +134,7 @@ Each was considered and decided against; adding one back is the product owner's 
 - **Robot description files of any kind** (`ftcsim.json`, TOML, YAML) **and a robot editor.** The robots are built into the simulator (section 12); nothing is read from a team's project.
 - **Air drag.** Excessive for what the shot tests need. The launcher is fitted by angle and efficiency to the robot's shooter table (`robots/hornet-fit.md`), and a far shot scores by banking off the back of the goal, as real ones do (`fields/decode.md`, "Friction, bounce and bank shots").
 - **Mechanisms that push on the chassis** (section 8), **foul and ranking-point rules, an opposing or second robot**, **features for other seasons.** The aim is to test code and practise driving, not to referee or design a robot.
-- **A Rust core or sidecar** (section 1) and **platforms other than Windows.**
+- **A Rust core or sidecar** (section 1) and **platforms other than Windows and macOS.** macOS was left out at first and added in December 2026 by the owners, for students who have Macs. The same code runs on both, and what differs is named in one place ([macos.md](macos.md)). Windows stays the platform that is measured and tried by hand first.
 
 ## 12. The robots are built into the simulator
 

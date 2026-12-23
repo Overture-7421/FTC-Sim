@@ -1,12 +1,13 @@
 package dev.ftcsim.app;
 
+import dev.ftcsim.contracts.host.HostPlatform;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.HashMap;
 import java.util.Map;
 
-/** A computer described by a folder: its "C:" and the few environment variables the application looks at. */
+/** A Windows computer, or with {@link #mac} a Mac, described by a folder: its "C:" and the few environment variables the application looks at. */
 final class FakeMachine {
     final Path root;
     final Map<String, String> variables = new HashMap<>();
@@ -19,7 +20,12 @@ final class FakeMachine {
     }
 
     Machine machine() {
-        return new Machine(variables::get);
+        return new Machine(variables::get, HostPlatform.WINDOWS_X64);
+    }
+
+    /** A Mac whose user's home folder is {@code home}. */
+    static Machine mac(Path home, HostPlatform platform) {
+        return new Machine(name -> name.equals("HOME") ? home.toString() : null, platform);
     }
 
     Path programFiles(String... below) {
@@ -44,9 +50,13 @@ final class FakeMachine {
 
     /** A JDK as a vendor installs it: both launchers and the release file. Pass a null version for no release file. */
     static Path jdk(Path home, String javaVersion, String architecture, String implementor) throws IOException {
+        return jdk(home, javaVersion, architecture, implementor, HostPlatform.WINDOWS_X64);
+    }
+
+    static Path jdk(Path home, String javaVersion, String architecture, String implementor, HostPlatform platform) throws IOException {
         Files.createDirectories(home.resolve("bin"));
-        Files.writeString(home.resolve("bin").resolve("java.exe"), "");
-        Files.writeString(home.resolve("bin").resolve("javac.exe"), "");
+        Files.writeString(home.resolve("bin").resolve(platform.executable("java")), "");
+        Files.writeString(home.resolve("bin").resolve(platform.executable("javac")), "");
         if (javaVersion != null) {
             Files.writeString(
                     home.resolve("release"),

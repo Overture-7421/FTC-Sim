@@ -1,3 +1,4 @@
+import dev.ftcsim.build.BuildPlatform
 import org.apache.tools.ant.filters.FixCrLfFilter
 import org.gradle.plugins.ide.eclipse.EclipsePlugin
 import org.gradle.plugins.ide.eclipse.model.Classpath
@@ -146,6 +147,10 @@ val distJar = tasks.register<Jar>("distJar") {
 
 // The licence notices (THIRD-PARTY-NOTICES.txt and the licenses folder) are written from the metadata of the jars of lib and
 // from the release file of the JDK the runtime is made from.
+// The scripts applied here cannot see the classes of build-logic, so they are told what the computer is.
+val host = BuildPlatform.host()
+extra["hostIsMac"] = host.isMac
+extra["hostId"] = host.id
 apply(from = "runtime.gradle.kts")
 apply(from = "notices.gradle.kts")
 
@@ -155,6 +160,7 @@ val distFolderTask = tasks.register<Sync>("distFolder") {
     into(distFolder)
     // A batch file with Unix line endings misreads its labels, whatever the checkout did to the source.
     from(distSources) {
+        if (host.isMac) exclude("*.cmd")
         filesMatching("*.cmd") { filter(mapOf("eol" to FixCrLfFilter.CrLf.newInstance("crlf")), FixCrLfFilter::class.java) }
     }
     from(tasks.named("thirdPartyNotices"))
@@ -189,8 +195,12 @@ val distZip = tasks.register<Zip>("distZip") {
 
 tasks.register("dist") {
     group = "distribution"
-    description = "Assembles build/dist/FTC-Sim, the folder a driver unzips, and build/dist/FTC-Sim.zip."
+    description = "Assembles what a driver gets: build/dist/FTC-Sim and its zip, and on a Mac FTC-Sim.app and its zip (mac-app.gradle.kts)."
     dependsOn(distFolderTask, distZip)
+}
+
+if (host.isMac) {
+    apply(from = "mac-app.gradle.kts")
 }
 
 tasks.test {

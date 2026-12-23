@@ -15,7 +15,7 @@ final class AndroidSdkDiscovery {
     }
 
     /**
-     * The first existing folder of {@code ANDROID_HOME}, {@code ANDROID_SDK_ROOT} and {@code %LOCALAPPDATA%\Android\Sdk},
+     * The first existing folder of {@code ANDROID_HOME}, {@code ANDROID_SDK_ROOT} and {@link Machine#standardAndroidSdk()},
      * the places Android Studio and the Android tools use. When none exists, the first of them, so that the importer
      * says that this folder is missing, which is where the user expects it.
      */
@@ -31,7 +31,7 @@ final class AndroidSdkDiscovery {
                 }
             }
         }
-        candidates.add(machine.localAppData().resolve("Android").resolve("Sdk"));
+        candidates.add(machine.standardAndroidSdk());
         return candidates.stream().filter(Files::isDirectory).findFirst().orElse(candidates.get(0));
     }
 }

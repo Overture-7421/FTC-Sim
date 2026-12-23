@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpServer;
+import dev.ftcsim.contracts.host.HostPlatform;
 import dev.ftcsim.ui.host.UpdateService.Kind;
 import dev.ftcsim.ui.host.UpdateService.Status;
 import java.io.IOException;
@@ -89,7 +90,7 @@ class GitHubUpdaterTest {
     }
 
     private GitHubUpdater updater(String current) {
-        GitHubUpdater updater = new GitHubUpdater(base, "Overture-7421/FTC-Sim", Version.parse(current), updates, launched::add);
+        GitHubUpdater updater = new GitHubUpdater(base, "Overture-7421/FTC-Sim", Version.parse(current), updates, GitHubUpdater.INSTALLER_NAME, launched::add);
         updater.addListener(seen::add);
         return updater;
     }
@@ -232,6 +233,69 @@ class GitHubUpdaterTest {
         assertEquals(Status.NONE, another.status());
         another.install();
         assertEquals(Status.NONE, another.status(), "nothing is offered after dismissing, so there is nothing to install");
+    }
+
+    /** A release with a file for every kind of computer, as the workflow publishes it. */
+    private void publishForAll() throws Exception {
+        StringBuilder assets = new StringBuilder();
+        StringBuilder sums = new StringBuilder();
+        for (String name : List.of(NAME, "FTC-Sim-1.2.0-mac-arm64.zip", "FTC-Sim-1.2.0-mac-x64.zip", "FTC-Sim-1.2.0.zip")) {
+            byte[] body = ("contents of " + name).getBytes(StandardCharsets.UTF_8);
+            files.put("/download/" + name, body);
+            sums.append(sha256(body)).append("  ").append(name).append('\n');
+            assets.append(String.format("{\"name\": \"%s\", \"size\": %d, \"browser_download_url\": \"%s/download/%s\"},", name, body.length, base, name));
+        }
+        files.put("/download/SHA256SUMS.txt", sums.toString().getBytes(StandardCharsets.UTF_8));
+        files.put("/repos/Overture-7421/FTC-Sim/releases/latest", String.format("""
+                {"tag_name": "v1.2.0", "draft": false, "prerelease": false, "assets": [%s
+                  {"name": "SHA256SUMS.txt", "size": 100, "browser_download_url": "%s/download/SHA256SUMS.txt"}]}
+                """, assets, base).getBytes(StandardCharsets.UTF_8));
+    }
+
+    @Test
+    void everyKindOfComputerFetchesItsOwnFileOfARelease() throws Exception {
+        publishForAll();
+        Map<String, java.util.regex.Pattern> names = Map.of(
+                NAME, GitHubUpdater.INSTALLER_NAME,
+                "FTC-Sim-1.2.0-mac-arm64.zip", MacUpdate.zipName(HostPlatform.MAC_ARM64),
+                "FTC-Sim-1.2.0-mac-x64.zip", MacUpdate.zipName(HostPlatform.MAC_X64));
+        for (var expected : names.entrySet()) {
+            launched.clear();
+            GitHubUpdater updater = new GitHubUpdater(
+                    base, "Overture-7421/FTC-Sim", Version.parse("1.1.0"), updates, expected.getValue(), launched::add);
+            updater.checkNow();
+            updater.install();
+            updater.startPendingInstaller();
+
+            assertEquals(List.of(updates.resolve(expected.getKey())), launched);
+            assertEquals("contents of " + expected.getKey(), Files.readString(launched.get(0)));
+        }
+    }
+
+    @Test
+    void anInstallationThatCannotBeReplacedSaysSoBeforeAnythingIsFetched() throws Exception {
+        publishGood("v1.2.0");
+        GitHubUpdater updater = new GitHubUpdater(
+                base, "Overture-7421/FTC-Sim", Version.parse("1.1.0"), updates, GitHubUpdater.INSTALLER_NAME,
+                new GitHubUpdater.InstallerLauncher() {
+                    @Override
+                    public void check() throws IOException {
+                        throw new IOException("move it first");
+                    }
+
+                    @Override
+                    public void launch(Path installer) {
+                        launched.add(installer);
+                    }
+                });
+        updater.checkNow();
+
+        updater.install();
+        updater.startPendingInstaller();
+
+        assertEquals(Status.failed("1.2.0", "move it first"), updater.status());
+        assertFalse(Files.exists(updates.resolve(NAME)));
+        assertTrue(launched.isEmpty());
     }
 
     @Test
