@@ -48,6 +48,19 @@ class CrServoPlantTest {
     }
 
     @Test
+    void aMirroredServoTurnsItsLoadTheOtherWayForTheSamePulse() {
+        CrServoPlant plain = new CrServoPlant(10.0, 0.03);
+        CrServoPlant mirrored = new CrServoPlant(10.0, 0.03, true);
+
+        run(plain, 0.5, true, 2000, TICK);
+        run(mirrored, 0.5, true, 2000, TICK);
+
+        assertTrue(plain.angleRadians() > 2.0, "above neutral turns an unmirrored servo forwards");
+        assertEquals(-plain.angleRadians(), mirrored.angleRadians(), 1e-12);
+        assertEquals(-plain.speedRadPerSec(), mirrored.speedRadPerSec(), 1e-12);
+    }
+
+    @Test
     void howATimeIsCutIntoStepsDoesNotChangeWhereTheShaftIs() {
         CrServoPlant fine = new CrServoPlant(9.8, 0.03);
         CrServoPlant coarse = new CrServoPlant(9.8, 0.03);
