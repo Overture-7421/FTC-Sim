@@ -187,7 +187,7 @@ public final class RobotRig {
         Map<String, ServoPlant> servoPlants = new LinkedHashMap<>();
         for (Map.Entry<String, RobotSpec.Servo> entry : spec.servos().entrySet()) {
             RobotSpec.Servo servo = entry.getValue();
-            servoPlants.put(entry.getKey(), servo.positional() ? ServoCatalog.positionPlant(servo.model(), servo.mirrored()) : ServoCatalog.plant(servo.model()));
+            servoPlants.put(entry.getKey(), servo.positional() ? ServoCatalog.positionPlant(servo.model(), servo.mirrored()) : ServoCatalog.plant(servo.model(), servo.mirrored()));
             wiring.servo(entry.getKey(), servo.hub(), servo.port());
         }
 

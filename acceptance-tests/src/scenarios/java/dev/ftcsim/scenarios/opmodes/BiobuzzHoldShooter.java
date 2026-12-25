@@ -76,10 +76,12 @@ public final class BiobuzzHoldShooter {
      * The indexer's power to feed a shot. It starts at {@link #FEED_POWER} for {@link #FEED_KICK_SECONDS}, which takes the first ball up
      * to the flywheels at once, and then goes on at {@link #FEED_SUSTAINED_POWER}: at full power the four balls leave 20 ms apart, so close
      * that they fly in a line, touch in the air and in the CELL, and the last falls short, and the flywheels have no time to recover
-     * between them; slowly, they leave about a tenth of a second apart.
+     * between them; slowly, they leave about a tenth of a second apart. The kick ends at the first loop after its time has passed, so
+     * it lasts up to one loop longer than it says; measured, a kick of 26 or 44 ms leaves the balls 0.08 s or more apart, one of 76 ms
+     * only 0.033 s and one of 99 ms too close, so the time is kept short enough that a long loop after it does no harm.
      */
     public static final double FEED_POWER = 1.0;
-    static final double FEED_KICK_SECONDS = 0.035;
+    static final double FEED_KICK_SECONDS = 0.02;
     public static final double FEED_SUSTAINED_POWER = 0.1;
     /** The shot is worked out again when the robot has moved this far, or this often. */
     static final double RESOLVE_DISTANCE_M = 0.01;
@@ -100,6 +102,7 @@ public final class BiobuzzHoldShooter {
     private double feedingStartedAt;
     private double stopperOpenedAt;
     private double fedSeconds;
+    private boolean fedLastLoop;
     private double lastUpdate = Double.NaN;
     private double aimTarget = Double.NaN;
     private boolean confirmed;
@@ -194,6 +197,7 @@ public final class BiobuzzHoldShooter {
             status = "idle: hold the shoot button";
             readySince = Double.NaN;
             fedSeconds = 0.0;
+            fedLastLoop = false;
             return command;
         }
         if (!confirmed) {
@@ -216,6 +220,7 @@ public final class BiobuzzHoldShooter {
             state = State.SPINNING_UP;
             readySince = Double.NaN;
             fedSeconds = 0.0;
+            fedLastLoop = false;
             stopperOpenedAt = now;
         }
         // The stopper (a servo that takes a little over half a second) opens as soon as the button goes down, while the flywheels spin
@@ -231,9 +236,14 @@ public final class BiobuzzHoldShooter {
             return command;
         }
         boolean open = now - stopperOpenedAt >= STOPPER_OPEN_SECONDS;
-        if (open && ready) {
-            command.indexerPower = fedSeconds < FEED_KICK_SECONDS ? FEED_POWER : FEED_SUSTAINED_POWER;
+        // What the last loop asked of the indexer ran until now, so the time fed is counted after it has passed: the kick then
+        // lasts as long as it says, however long the loops around it are.
+        if (fedLastLoop) {
             fedSeconds += dt;
+        }
+        fedLastLoop = open && ready;
+        if (fedLastLoop) {
+            command.indexerPower = fedSeconds < FEED_KICK_SECONDS ? FEED_POWER : FEED_SUSTAINED_POWER;
         }
         status = String.format(Locale.ROOT, "feeding %.1f s%s: %s", fedSeconds, ready ? "" : " (paused until ready)", detail);
         return command;
@@ -262,6 +272,7 @@ public final class BiobuzzHoldShooter {
         status = "not shooting: " + reason;
         readySince = Double.NaN;
         fedSeconds = 0.0;
+        fedLastLoop = false;
         return command;
     }
 

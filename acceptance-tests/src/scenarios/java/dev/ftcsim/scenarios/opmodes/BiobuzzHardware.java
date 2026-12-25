@@ -174,9 +174,10 @@ public final class BiobuzzHardware {
         shooterRight.setPower(power);
     }
 
+    /** Turns the turret: the right servo faces the left one, so it is sent the opposite power. */
     public void setTurretPower(double power) {
         turretLeft.setPower(power);
-        turretRight.setPower(power);
+        turretRight.setPower(-power);
     }
 
     /** Everything off. */

@@ -130,7 +130,7 @@ class RobotProfilesTest {
         assertEquals(
                 Map.of(
                         "turretLeft", new Servo(173, 0, ServoCatalog.AXON_MINI_MK2_6V),
-                        "turretRight", new Servo(173, 5, ServoCatalog.AXON_MINI_MK2_6V),
+                        "turretRight", new Servo(173, 5, ServoCatalog.AXON_MINI_MK2_6V, false, true),
                         "hood", new Servo(173, 1, ServoCatalog.GOBILDA_SUPER_SPEED, true, false),
                         "brake", new Servo(173, 2, ServoCatalog.GOBILDA_SUPER_SPEED, true, false),
                         "colibriLeft", new Servo(173, 3, ServoCatalog.GOBILDA_TORQUE, true, true),
