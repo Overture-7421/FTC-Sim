@@ -159,7 +159,7 @@ class RobotRigTest {
     }
 
     @Test
-    void biobuzzDualSixVoltTurretAveragesBothServosAndOutpacesThePreviousProfile() {
+    void biobuzzDualSixVoltTurretNeedsItsMirroredServoReversedAndOutpacesThePreviousProfile() {
         RobotSpec bio = RobotProfiles.biobuzz();
         RobotRig rig = rigOf(new RobotSpec(
                 bio.name(), bio.hubs(), null, Map.of(), bio.servos(), bio.turret(), List.of(), List.of(), List.of(),
@@ -169,12 +169,13 @@ class RobotRigTest {
         assertEquals(new HardwareDirectory.ServoWiring(CONTROL_HUB, 0, true), rig.wiring().servo("turretLeft"));
         assertEquals(new HardwareDirectory.ServoWiring(CONTROL_HUB, 5, true), rig.wiring().servo("turretRight"));
 
-        // Drive both servos at full command (2500 us = 0x09C4) for 1 s and compare against the previous 5 V, 2.75:1 profile.
+        // The right servo faces the left one. Drive the left at full command (2500 us = 0x09C4) and the right at the
+        // opposite one (500 us = 0x01F4) for 1 s and compare against the previous 5 V, 2.75:1 profile.
         send(rig, CONTROL_HUB, DekaCommand.SET_SERVO_CONFIGURATION, left, 0x20, 0x4E);
         send(rig, CONTROL_HUB, DekaCommand.SET_SERVO_PULSE_WIDTH, left, 0xC4, 0x09);
         send(rig, CONTROL_HUB, DekaCommand.SET_SERVO_ENABLE, left, 1);
         send(rig, CONTROL_HUB, DekaCommand.SET_SERVO_CONFIGURATION, right, 0x20, 0x4E);
-        send(rig, CONTROL_HUB, DekaCommand.SET_SERVO_PULSE_WIDTH, right, 0xC4, 0x09);
+        send(rig, CONTROL_HUB, DekaCommand.SET_SERVO_PULSE_WIDTH, right, 0xF4, 0x01);
         send(rig, CONTROL_HUB, DekaCommand.SET_SERVO_ENABLE, right, 1);
         tickFor(rig, 1.0);
 
@@ -184,12 +185,12 @@ class RobotRigTest {
         assertEquals(expectedNewYaw, rig.turretYawRadians(), 0.005);
         assertTrue(rig.turretYawRadians() / previousYaw > 2.1, "6 V Mk2 at 1.53:1 is more than 2.1x faster than 5 V Mini+ at 2.75:1");
 
-        // Equal-strength averaging: opposing full commands settle to zero net speed, so the turret holds its yaw.
-        send(rig, CONTROL_HUB, DekaCommand.SET_SERVO_PULSE_WIDTH, right, 0xF4, 0x01); // 500 us (-1.0)
+        // Equal-strength averaging: the same command to both makes them push against each other, so the turret holds its yaw.
+        send(rig, CONTROL_HUB, DekaCommand.SET_SERVO_PULSE_WIDTH, right, 0xC4, 0x09); // 2500 us (+1.0), as the left
         tickFor(rig, 0.25);
         double settledOpposed = rig.turretYawRadians();
         tickFor(rig, 0.5);
-        assertEquals(settledOpposed, rig.turretYawRadians(), 1e-4, "opposing equal commands cancel out once settled");
+        assertEquals(settledOpposed, rig.turretYawRadians(), 1e-4, "the same command to servos that face each other cancels out once settled");
     }
 
     @Test

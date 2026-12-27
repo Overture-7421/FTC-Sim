@@ -182,10 +182,10 @@ public final class RobotProfiles {
     /**
      * BIOBUZZ's robot: SWYFT Spike drive motors at 12.7:1 on 112 mm wheels, Yellow Jackets 2.5:1 to the intake and the
      * indexer and 43:30 to the flywheels, two 6 V Axon Mini Mk2 servos ({@code turretLeft} and {@code turretRight})
-     * turning the turret 1.53 turns to its one, two through-bore encoders on the turret, a Super Speed hood and
-     * stopper, and colibri arms on 300-degree Torque servos (left mirrored so closed 0.05 stows up and open 0.49 lowers
-     * to the FLOWER). The sensors sit where the first and fourth ball of the queue wait, on the left wall looking
-     * right.
+     * turning the turret 1.53 turns to its one and mounted facing each other (the right one mirrored, so the code
+     * reverses it), two through-bore encoders on the turret, a Super Speed hood and stopper, and colibri arms on
+     * 300-degree Torque servos (left mirrored so closed 0.05 stows up and open 0.49 lowers to the FLOWER). The sensors
+     * sit where the first and fourth ball of the queue wait, on the left wall looking right.
      */
     public static RobotSpec biobuzz() {
         double intakeRatio = 2.5;
@@ -205,7 +205,7 @@ public final class RobotProfiles {
 
         Map<String, Servo> servos = new LinkedHashMap<>();
         servos.put("turretLeft", new Servo(CONTROL_HUB, 0, ServoCatalog.AXON_MINI_MK2_6V));
-        servos.put("turretRight", new Servo(CONTROL_HUB, 5, ServoCatalog.AXON_MINI_MK2_6V));
+        servos.put("turretRight", new Servo(CONTROL_HUB, 5, ServoCatalog.AXON_MINI_MK2_6V, false, true));
         servos.put("hood", new Servo(CONTROL_HUB, 1, ServoCatalog.GOBILDA_SUPER_SPEED, true, false));
         servos.put("brake", new Servo(CONTROL_HUB, 2, ServoCatalog.GOBILDA_SUPER_SPEED, true, false));
         servos.put("colibriLeft", new Servo(CONTROL_HUB, 3, ServoCatalog.GOBILDA_TORQUE, true, true));

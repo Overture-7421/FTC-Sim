@@ -8,6 +8,9 @@ package dev.ftcsim.mechanisms;
  * <p>The command is {@code (pulse - neutral) / span}, clipped to -1 and 1, with nothing at all inside the dead band
  * around the neutral pulse; a servo that is not being sent pulses stops. A step integrates the lag exactly, so the
  * result does not depend on how a span of time is cut into steps.
+ *
+ * <p>A mirrored servo is mounted facing the other way: the same pulse turns its load the opposite way, so the code has
+ * to reverse it for the two to work together.
  */
 public final class CrServoPlant implements ServoPlant {
 
@@ -22,6 +25,7 @@ public final class CrServoPlant implements ServoPlant {
 
     private final double noLoadRadPerSec;
     private final double lagSeconds;
+    private final int direction;
 
     private double angleRadians;
     private double speedRadPerSec;
@@ -31,11 +35,21 @@ public final class CrServoPlant implements ServoPlant {
      * @param lagSeconds      the time constant of the speed's response; above 0
      */
     public CrServoPlant(double noLoadRadPerSec, double lagSeconds) {
+        this(noLoadRadPerSec, lagSeconds, false);
+    }
+
+    /**
+     * @param noLoadRadPerSec the speed at full command with no load, at the voltage the servo is powered with
+     * @param lagSeconds      the time constant of the speed's response; above 0
+     * @param mirrored        whether it is mounted facing the other way, so a pulse above neutral turns its load backwards
+     */
+    public CrServoPlant(double noLoadRadPerSec, double lagSeconds, boolean mirrored) {
         if (!(noLoadRadPerSec > 0.0 && lagSeconds > 0.0)) {
             throw new IllegalArgumentException("a servo needs a speed and a lag above 0");
         }
         this.noLoadRadPerSec = noLoadRadPerSec;
         this.lagSeconds = lagSeconds;
+        this.direction = mirrored ? -1 : 1;
     }
 
     /** The commanded speed, from -1 to 1, of a pulse of this width. */
@@ -55,13 +69,13 @@ public final class CrServoPlant implements ServoPlant {
      */
     @Override
     public void step(double seconds, boolean enabled, int pulseMicros) {
-        double target = enabled ? command(pulseMicros) * noLoadRadPerSec : 0.0;
+        double target = enabled ? direction * command(pulseMicros) * noLoadRadPerSec : 0.0;
         double decay = StrictMath.exp(-seconds / lagSeconds);
         angleRadians += target * seconds + (speedRadPerSec - target) * lagSeconds * (1.0 - decay);
         speedRadPerSec = target + (speedRadPerSec - target) * decay;
     }
 
-    /** The shaft's angle since the plant was created; positive for pulses above neutral. */
+    /** How far the load has been turned since the plant was created; positive for pulses above neutral, negative if mirrored. */
     @Override
     public double angleRadians() {
         return angleRadians;

@@ -128,11 +128,12 @@ public record RobotSpec(
      * @param port       0..5
      * @param model      the catalogue id of the servo ({@link ServoCatalog})
      * @param positional whether it goes to the position it is sent, and does not turn without end
-     * @param mirrored   for a positional servo, whether its travel runs the other way round
+     * @param mirrored   whether it is mounted the other way: a positional servo's travel runs the other way round, and
+     *                   a continuous one turns its load the opposite way for the same command
      */
     public record Servo(int hub, int port, String model, boolean positional, boolean mirrored) {
 
-        /** A continuous-rotation servo. */
+        /** A continuous-rotation servo that is not mirrored. */
         public Servo(int hub, int port, String model) {
             this(hub, port, model, false, false);
         }

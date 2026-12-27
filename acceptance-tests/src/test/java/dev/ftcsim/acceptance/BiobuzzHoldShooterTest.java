@@ -150,11 +150,12 @@ class BiobuzzHoldShooterTest {
         command = step(true);
         assertEquals(0.0, command.indexerPower, 0.0, "a ball took the flywheels' speed: wait for it");
         assertTrue(command.stopperOpen, "the stopper stays open");
-        assertEquals(fed, shooter.fedSeconds(), DT, "and the feed does not count");
+        assertEquals(fed + DT, shooter.fedSeconds(), 1e-9, "the loop that fed last is counted now that it has passed");
         assertTrue(shooter.status().contains("paused"), shooter.status());
         flywheelTicks = target;
         speed = 0.5;
         assertEquals(0.0, step(true).indexerPower, 0.0, "nor does it feed while the robot is being driven");
+        assertEquals(fed + DT, shooter.fedSeconds(), 1e-9, "and the pause does not count");
         speed = 0.0;
         assertEquals(BiobuzzHoldShooter.FEED_SUSTAINED_POWER, step(true).indexerPower, 0.0);
     }

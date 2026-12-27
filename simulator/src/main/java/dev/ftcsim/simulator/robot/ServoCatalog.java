@@ -60,9 +60,9 @@ public final class ServoCatalog {
         return model(id).noLoadRadPerSec();
     }
 
-    /** A plant for the named continuous-rotation servo. */
-    public static CrServoPlant plant(String id) {
-        return new CrServoPlant(noLoadRadPerSec(id), LAG_SECONDS);
+    /** A plant for the named continuous-rotation servo, mounted {@code mirrored} or not. */
+    public static CrServoPlant plant(String id, boolean mirrored) {
+        return new CrServoPlant(noLoadRadPerSec(id), LAG_SECONDS, mirrored);
     }
 
     /** A plant for the named servo used as a positional one, mounted {@code mirrored} or not. */
